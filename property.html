@@ -7,9 +7,9 @@
 <meta name="description" content="جزئیات کامل ملک - املاک راد">
 <link rel="canonical" href="https://realestaterezaei.ir/property.html">
 <title>جزئیات ملک | املاک راد</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tailwind.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 .gold-gradient {
@@ -388,7 +388,7 @@ async function loadProperty() {
       maxConvertibleToDepositGlobal = maxConvertibleToDepositToman;
     }
 
-    const mainImage = images[0] || 'https://via.placeholder.com/1000x600?text=بدون+عکس';
+    const mainImage = images[0] || '/assets/no-image.svg';
 
     const thumbsHtml = images.length > 1 ? `
       <div class="flex gap-3 mt-4 overflow-x-auto pb-2">

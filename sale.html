@@ -13,9 +13,9 @@
 <meta name="twitter:title" content="املاک برای فروش | املاک راد">
 <meta name="twitter:description" content="مشاهده لیست کامل املاک لوکس آماده فروش در املاک راد.">
 <title>خرید ملک اداری و مسکونی در جردن، میرداماد، ونک | املاک راد</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tailwind.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 .gold-gradient {
@@ -253,7 +253,7 @@ function renderCards(properties) {
   grid.innerHTML = properties.map(p => `
     <a href="${propertyUrl(p.id, p.title)}" class="property-card bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 block">
       <div class="relative">
-        <img src="${(p.images && p.images[0]) || p.image || 'https://via.placeholder.com/600x400?text=بدون+عکس'}" class="w-full h-80 object-cover" alt="${p.title}" oncontextmenu="return false" ondragstart="return false" style="-webkit-touch-callout: none;">
+        <img src="${(p.images && p.images[0]) || p.image || '/assets/no-image.svg'}" class="w-full h-80 object-cover" alt="${p.title}" oncontextmenu="return false" ondragstart="return false" style="-webkit-touch-callout: none;">
         ${RRFav.heartButton(p.id, 'absolute top-5 left-5 z-10')}
         <div class="absolute top-6 right-6 bg-black/70 text-amber-400 text-xs font-bold px-5 py-2 rounded-2xl">${p.badge || 'مستغلات فروش'}</div>
       </div>

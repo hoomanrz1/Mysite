@@ -14,16 +14,16 @@
 <meta name="twitter:title" content="رضایی | املاک راد - مشاور مستغلات جردن، میرداماد، ونک">
 <meta name="twitter:description" content="خرید، فروش و اجارهٔ مستغلات اداری و مسکونی در جردن، میرداماد و ونک با بیش از ۱۵ سال تجربه.">
 <title>رضایی | املاک راد - مشاور مستغلات جردن، میرداماد، ونک</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tailwind.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 body {
 font-family: 'Vazirmatn', system-ui, sans-serif;
 }
 .hero-bg {
-background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)),
-url('https://picsum.photos/id/1015/2000/1200');
+background-image: radial-gradient(circle at 75% 20%, rgba(212, 175, 55, 0.18), transparent 55%),
+linear-gradient(160deg, #18181b 0%, #09090b 100%);
 background-size: cover;
 background-position: center;
 background-attachment: fixed;
@@ -551,7 +551,7 @@ function renderRandomCard(p) {
   return `
     <a href="${propertyUrl(p.id, p.title)}" class="bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 block hover:-translate-y-2 transition-all duration-300 hover:shadow-2xl hover:shadow-amber-400/10">
       <div class="relative">
-        <img src="${(p.images && p.images[0]) || p.image || 'https://via.placeholder.com/500x350?text=بدون+عکس'}" class="w-full h-56 object-cover" alt="${p.title}" oncontextmenu="return false" ondragstart="return false" style="-webkit-touch-callout: none;">
+        <img src="${(p.images && p.images[0]) || p.image || '/assets/no-image.svg'}" class="w-full h-56 object-cover" alt="${p.title}" oncontextmenu="return false" ondragstart="return false" style="-webkit-touch-callout: none;">
         <div class="absolute top-4 right-4 bg-black/70 text-amber-400 text-xs font-bold px-4 py-1.5 rounded-xl">${p.badge || (p.type === 'sale' ? 'فروش' : 'اجاره')}</div>
       </div>
       <div class="p-6">
