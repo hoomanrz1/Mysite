@@ -11,8 +11,17 @@ export default {
       return handleOgImage(request, env, ctx, url);
     }
 
+    // عکس‌های ملک از همین دامنه‌ی اصلی (به‌جای img.realestaterezaei.ir) و با کش Cloudflare
+    if (url.pathname.startsWith('/api/img/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleImageProxy(ctx, url);
+    }
+
     if (url.pathname.startsWith('/api/')) {
-      return handleApi(request, env, url);
+      const res = await handleApi(request, env, url);
+      if (request.method === 'GET' && url.pathname.startsWith('/api/properties') && !(await isAuthed(request, env))) {
+        return rewriteImageUrls(res);
+      }
+      return res;
     }
 
     // صفحه ملک: هم آدرس قدیمی (/property.html?id=...) هم آدرس جدید (/property/اسم-ملک-شناسه)
@@ -783,4 +792,46 @@ async function handleApi(request, env, url) {
   }
 
   return new Response(JSON.stringify({ error: 'مسیر پیدا نشد' }), { status: 404, headers: cors });
+}
+
+
+// ---------- عکس‌ها از همین دامنه ----------
+// بازدیدکننده‌ها عکس‌ها رو از realestaterezaei.ir/api/img/... می‌گیرن، نه از img.realestaterezaei.ir.
+// اینطوری مرورگر لازم نیست به یه دامنه‌ی دوم وصل بشه و عکس‌ها توی Cloudflare کش می‌شن.
+const IMG_ORIGIN = 'https://img.realestaterezaei.ir/images/';
+const IMG_PROXY_PREFIX = '/api/img/';
+const IMG_CACHE_SECONDS = 2592000; // ۳۰ روز (اسم هر عکس یکتاست، پس عکس جدید همیشه فوری دیده می‌شه)
+
+async function handleImageProxy(ctx, url) {
+  const name = url.pathname.slice(IMG_PROXY_PREFIX.length);
+  if (!/^[A-Za-z0-9_.-]+$/.test(name)) return new Response('Not found', { status: 404 });
+
+  const cache = caches.default;
+  const cacheKey = new Request(url.origin + IMG_PROXY_PREFIX + name, { method: 'GET' });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  let origin;
+  try {
+    origin = await fetch(IMG_ORIGIN + name, { cf: { cacheEverything: true, cacheTtl: IMG_CACHE_SECONDS } });
+  } catch (e) {
+    return new Response('Image unavailable', { status: 502 });
+  }
+  if (!origin.ok) return new Response('Not found', { status: origin.status === 404 ? 404 : 502 });
+
+  const res = new Response(origin.body, origin);
+  res.headers.set('Cache-Control', `public, max-age=${IMG_CACHE_SECONDS}, immutable`);
+  res.headers.delete('Set-Cookie');
+  res.headers.delete('X-Powered-By');
+  ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  return res;
+}
+
+async function rewriteImageUrls(res) {
+  const type = res.headers.get('Content-Type') || '';
+  if (!res.ok || !type.includes('json')) return res;
+  const text = (await res.text()).split(IMG_ORIGIN).join(IMG_PROXY_PREFIX);
+  const headers = new Headers(res.headers);
+  headers.delete('Content-Length');
+  return new Response(text, { status: res.status, headers });
 }
