@@ -829,43 +829,83 @@ function removeImage(idx) {
   renderImagesGrid();
 }
 
+// عکس رو قبل از آپلود کوچیک می‌کنیم و به WebP تبدیل می‌کنیم (سریع‌تر و همیشه WebP)
+const UPLOAD_MAX_SIDE = 1920;
+const UPLOAD_QUALITY = 0.85;
+
+async function toWebp(file) {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, UPLOAD_MAX_SIDE / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', UPLOAD_QUALITY));
+    if (blob && blob.type === 'image/webp') {
+      return new File([blob], (file.name.replace(/\.[^.]+$/, '') || 'photo') + '.webp', { type: 'image/webp' });
+    }
+  } catch (e) { /* اگه مرورگر نتونست، فایل اصلی می‌ره و سرور تبدیلش می‌کنه */ }
+  return file;
+}
+
+async function uploadOne(file) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const data = await res.json().catch(() => ({}));
+      if (data && data.url) return data.url;
+      if (res.status === 401 || res.status === 413) return null;
+    } catch (err) { /* دوباره تلاش می‌کنیم */ }
+    await new Promise(r => setTimeout(r, 800 * attempt));
+  }
+  return null;
+}
+
 async function uploadImage() {
   const fileInput = document.getElementById('p_imageFile');
   const files = Array.from(fileInput.files || []);
   if (files.length === 0) return;
 
   const label = document.getElementById('uploadLabel');
-  let uploaded = 0;
-  let failed = 0;
+  const room = Math.max(0, MAX_IMAGES - currentImages.length);
+  const queue = files.slice(0, room);
+  let done = 0, uploaded = 0, failed = 0;
+  const results = new Array(queue.length).fill(null);
 
-  for (const file of files) {
-    if (currentImages.length >= MAX_IMAGES) break;
+  const update = () => { label.textContent = `در حال آپلود (${done} از ${queue.length})...`; };
+  update();
 
-    label.textContent = `در حال آپلود (${uploaded + failed + 1} از ${files.length})...`;
-    const formData = new FormData();
-    formData.append('image', file);
-
-    try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.url) {
-        currentImages.push(data.url);
-        renderImagesGrid();
-        uploaded++;
-      } else {
-        failed++;
-      }
-    } catch (err) {
-      failed++;
+  let next = 0;
+  async function worker() {
+    while (next < queue.length) {
+      const i = next++;
+      const webp = await toWebp(queue[i]);
+      results[i] = await uploadOne(webp);
+      done++;
+      update();
     }
   }
+  await Promise.all([worker(), worker()]);
 
-  if (failed === 0) {
+  // به ترتیب انتخاب‌شده اضافه می‌کنیم
+  results.forEach(url => {
+    if (url) { currentImages.push(url); uploaded++; } else { failed++; }
+  });
+  renderImagesGrid();
+
+  if (files.length > queue.length) {
+    label.textContent = `${uploaded} عکس آپلود شد (حداکثر ${MAX_IMAGES} عکس مجازه)`;
+  } else if (failed === 0) {
     label.textContent = `${uploaded} عکس آپلود شد ✓`;
   } else {
     label.textContent = `${uploaded} موفق، ${failed} ناموفق`;
   }
-  setTimeout(() => { label.textContent = 'افزودن عکس'; }, 2500);
+  setTimeout(() => { label.textContent = 'افزودن عکس'; }, 4000);
   fileInput.value = '';
 }
 
