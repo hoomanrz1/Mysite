@@ -856,7 +856,11 @@ async function uploadOne(file) {
     try {
       const formData = new FormData();
       formData.append('image', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 90000);
+      let res;
+      try { res = await fetch('/api/upload', { method: 'POST', body: formData, signal: ctrl.signal }); }
+      finally { clearTimeout(timer); }
       const data = await res.json().catch(() => ({}));
       if (data && data.url) return data.url;
       if (res.status === 401 || res.status === 413) return null;
@@ -884,7 +888,7 @@ async function uploadImage() {
   async function worker() {
     while (next < queue.length) {
       const i = next++;
-      const webp = await toWebp(queue[i]);
+      const webp = await Promise.race([toWebp(queue[i]), new Promise(r => setTimeout(() => r(queue[i]), 20000))]);
       results[i] = await uploadOne(webp);
       done++;
       update();
