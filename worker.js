@@ -616,7 +616,8 @@ async function handleApi(request, env, url) {
           'Content-Type': contentType,
           'x-upload-secret': env.VPS_UPLOAD_SECRET
         },
-        body: request.body
+        body: request.body,
+        duplex: 'half'
       });
       const result = await uploadRes.json();
       return new Response(JSON.stringify(result), { status: uploadRes.status, headers: cors });
