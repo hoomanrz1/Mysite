@@ -6,6 +6,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // نقشهٔ سایت خودکار: همهٔ صفحه‌ها + تک‌تک ملک‌ها (برای گوگل)
+    if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleSitemap(env);
+    }
+
     // عکس پیش‌نمایش (واتساپ webp و عکس‌های سنگین رو قبول نمی‌کنه، پس یه نسخه‌ی JPEG سبک می‌سازیم)
     if (url.pathname.startsWith('/api/og/') && request.method === 'GET') {
       return handleOgImage(request, env, ctx, url);
@@ -207,6 +212,51 @@ function addRelativeUrlFixes(rewriter) {
     .on('source[src]', fix('src'));
 }
 
+
+function sitemapSlug(title) {
+  return (title || 'ملک').toString().trim()
+    .replace(/[\s\u200c]+/g, '-')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9\-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60);
+}
+
+async function handleSitemap(env) {
+  const base = 'https://realestaterezaei.ir';
+  const today = new Date().toISOString().slice(0, 10);
+  const pages = [
+    ['/index.html', 'daily', '1.0'],
+    ['/sale.html', 'daily', '0.9'],
+    ['/sale.html?category=commercial', 'daily', '0.8'],
+    ['/sale.html?category=residential', 'daily', '0.8'],
+    ['/rent.html', 'daily', '0.9'],
+    ['/rent.html?category=commercial', 'daily', '0.8'],
+    ['/rent.html?category=residential', 'daily', '0.8'],
+    ['/area.html?name=' + encodeURIComponent('جردن'), 'daily', '0.8'],
+    ['/area.html?name=' + encodeURIComponent('میرداماد'), 'daily', '0.8'],
+    ['/area.html?name=' + encodeURIComponent('ونک'), 'daily', '0.8'],
+    ['/about.html', 'monthly', '0.6'],
+    ['/calculator.html', 'monthly', '0.5'],
+    ['/commission.html', 'monthly', '0.5']
+  ];
+  let data = [];
+  try { data = (await env.PROPERTIES_KV.get('properties', 'json')) || []; } catch (e) { data = []; }
+  const urls = pages.map(([p, f, pr]) => ({ loc: base + p, lastmod: today, f, pr }));
+  for (const p of data) {
+    if (!p || p.hidden || !p.id) continue;
+    const last = p.updatedAt || p.createdAt || p.id;
+    let lm = today;
+    const d = new Date(Number(last) || last);
+    if (!isNaN(d.getTime()) && d.getFullYear() > 2000) lm = d.toISOString().slice(0, 10);
+    urls.push({ loc: base + '/property/' + sitemapSlug(p.title) + '-' + p.id, lastmod: lm, f: 'weekly', pr: '0.7' });
+  }
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map(u => '  <url><loc>' + escapeHtml(u.loc) + '</loc><lastmod>' + u.lastmod + '</lastmod><changefreq>' + u.f + '</changefreq><priority>' + u.pr + '</priority></url>').join('\n') +
+    '\n</urlset>\n';
+  return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+}
+
 async function handlePropertyPage(request, env, url) {
   const isSlugUrl = url.pathname.startsWith('/property/');
   const assetResponse = isSlugUrl
@@ -247,9 +297,8 @@ async function handlePropertyPage(request, env, url) {
       : `ودیعه ${property.deposit || ''} / اجاره ${property.rentAmount || ''}`;
     const description = `${property.location || ''} — ${priceText}`.trim();
     const title = `${property.title || 'ملک'} | املاک راد`;
-    const pageUrl = isSlugUrl
-      ? `https://realestaterezaei.ir${url.pathname}`
-      : `https://realestaterezaei.ir/property.html?id=${id}`;
+    // آدرس اصلی هر ملک همیشه یکی است (اسم-ملک + شناسه)، حتی اگه کسی با اسم دیگه یا آدرس قدیمی وارد بشه
+    const pageUrl = `https://realestaterezaei.ir/property/${sitemapSlug(property.title)}-${property.id}`;
 
     headTop += `
 <meta property="og:title" content="${escapeHtml(title)}">
@@ -273,6 +322,26 @@ ${USE_JPEG_OG_IMAGE ? `<meta property="og:image:type" content="image/jpeg">
       headTop += `
 <meta name="twitter:card" content="summary">`;
     }
+
+
+    // داده‌های ساختاریافته برای گوگل (نمایش بهتر در نتایج جستجو)
+    try {
+      const ldObj = {
+        '@context': 'https://schema.org',
+        '@type': 'RealEstateListing',
+        name: property.title || 'ملک',
+        description: description,
+        url: pageUrl,
+        inLanguage: 'fa-IR',
+        image: images.slice(0, 5),
+        provider: { '@type': 'RealEstateAgent', name: 'املاک راد - رضایی', telephone: '+98-912-409-6970', url: 'https://realestaterezaei.ir' },
+        contentLocation: { '@type': 'Place', name: property.location || 'تهران', address: { '@type': 'PostalAddress', addressLocality: property.location || 'تهران', addressCountry: 'IR' } }
+      };
+      if (property.type === 'sale' && Number(property.price) > 0) {
+        ldObj.offers = { '@type': 'Offer', priceCurrency: 'IRR', price: String(Math.round(Number(property.price) * 10000000000)), availability: 'https://schema.org/InStock', url: pageUrl };
+      }
+      headTop += '\n<script type="application/ld+json">' + JSON.stringify(ldObj).replace(/</g, '\\u003c') + '</script>';
+    } catch (e) {}
 
     rewriter
       .on('title', {

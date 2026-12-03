@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0F1A2B">
-<meta name="description" content="مشاور املاک رضایی | املاک راد - خرید، فروش و اجارهٔ مستغلات اداری و مسکونی در جردن، میرداماد و ونک با بیش از ۱۵ سال تجربه.">
+<meta name="description" content="لیست املاک فروش و اجارهٔ مستغلات اداری و مسکونی در جردن، میرداماد و ونک تهران | املاک راد">
 <meta property="og:title" content="رضایی | املاک راد - مشاور مستغلات جردن، میرداماد، ونک">
 <meta property="og:description" content="خرید، فروش و اجارهٔ مستغلات اداری و مسکونی در جردن، میرداماد و ونک با بیش از ۱۵ سال تجربه.">
 <meta property="og:type" content="website">
@@ -241,7 +241,9 @@ function card(p){
 var NAME=new URLSearchParams(location.search).get('name')||'';
 var ALL=[],FILTER='all';
 document.getElementById('aname').textContent=NAME||'همهٔ مناطق';
-document.title='املاک '+(NAME||'')+' | املاک راد';
+document.title='املاک '+(NAME||'')+' | خرید، فروش و اجاره در '+(NAME||'تهران')+' | املاک راد';
+var cl=document.querySelector('link[rel=canonical]');if(!cl){cl=document.createElement('link');cl.rel='canonical';document.head.appendChild(cl);}cl.href='https://realestaterezaei.ir/area.html'+(NAME?'?name='+encodeURIComponent(NAME):'');
+var md=document.querySelector('meta[name=description]');if(md&&NAME)md.content='املاک فروش و اجارهٔ اداری و مسکونی در '+NAME+' تهران؛ مشاورهٔ تخصصی املاک راد.';
 document.querySelectorAll('.anames a').forEach(function(a){if(a.dataset.n===NAME)a.classList.add('on');});
 function render(){
   var grid=document.getElementById('randomPropertiesGrid');
