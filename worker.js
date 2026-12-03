@@ -11,6 +11,11 @@ export default {
       return handleSitemap(env);
     }
 
+    // صفحه‌ی هر محله: عنوان، توضیح، متن و داده‌ی ساختاریافته‌ی اختصاصی برای گوگل
+    if ((url.pathname === '/area.html' || url.pathname === '/area') && request.method === 'GET') {
+      return handleAreaPage(request, env, url);
+    }
+
     // عکس پیش‌نمایش (واتساپ webp و عکس‌های سنگین رو قبول نمی‌کنه، پس یه نسخه‌ی JPEG سبک می‌سازیم)
     if (url.pathname.startsWith('/api/og/') && request.method === 'GET') {
       return handleOgImage(request, env, ctx, url);
@@ -222,20 +227,130 @@ function sitemapSlug(title) {
     .slice(0, 60);
 }
 
+const AREA_INFO = {
+  'الهیه': {
+    intro: 'الهیه از محله‌های آرام، سرسبز و اعیان‌نشین شمال تهران است. ویلاها، برج‌ها و ساختمان‌های لوکس و دسترسی خوب به خیابان ولیعصر و بزرگراه‌ها، آن را برای سکونت و دفتر کار شاخص کرده است.',
+    why: 'املاک راد در خرید، فروش، رهن و اجاره‌ی ملک مسکونی و اداری الهیه مشاوره‌ی تخصصی می‌دهد و واحدهای مناسب با نیاز و بودجه‌ی شما را معرفی می‌کند.'
+  },
+  'زعفرانیه': {
+    intro: 'زعفرانیه از شناخته‌شده‌ترین و لوکس‌ترین محله‌های شمال تهران است؛ محله‌ای با ویلاها و برج‌های مجلل، فضای سبز و دسترسی مناسب به بزرگراه‌های اصلی.',
+    why: 'املاک راد در زمینه‌ی خرید، فروش و اجاره‌ی ویلا، آپارتمان و ملک اداری در زعفرانیه، با شناخت دقیق بازار این محله، شما را همراهی می‌کند.'
+  },
+  'گاندی': {
+    intro: 'خیابان گاندی یکی از محورهای مهم شمال تهران است که ملک مسکونی، اداری و تجاری در کنار هم دارد. نزدیکی به جردن و ونک و دسترسی عالی به مترو و بزرگراه‌ها آن را برای کسب‌وکار و سکونت جذاب کرده است.',
+    why: 'املاک راد در خرید و فروش و رهن و اجاره‌ی ساختمان‌های تک‌واحدی، اداری و مسکونی گاندی مشاوره‌ی تخصصی ارائه می‌دهد.'
+  },
+  'آرژانتین': {
+    intro: 'محدوده‌ی آرژانتین و وزرا یکی از مراکز مهم اداری و تجاری تهران است. بانک‌ها، شرکت‌ها، مراکز خرید و دسترسی آسان به مترو و بزرگراه‌ها، این محور را برای دفتر کار و ملک تجاری پرطرفدار کرده است.',
+    why: 'املاک راد ملک اداری و تجاری آرژانتین و وزرا را برای خرید، فروش، رهن و اجاره عرضه و در انتخاب بهترین گزینه به شما کمک می‌کند.'
+  },
+  'قیطریه': {
+    intro: 'قیطریه و اندرزگو از محله‌های شناخته‌شده و باکیفیت شمال تهران هستند؛ با بافت مسکونی مرغوب، ساختمان‌های اداری و دسترسی راحت به بزرگراه‌ها و مراکز خدماتی.',
+    why: 'املاک راد در قیطریه و اندرزگو ملک مسکونی و اداری برای خرید، فروش و اجاره عرضه می‌کند و مشاوره‌ی تخصصی می‌دهد.'
+  },
+  'تجریش': {
+    intro: 'تجریش از قدیمی‌ترین و پرتردد‌ترین مراکز شمال تهران است. میدان تجریش، بازار، مترو و مراکز خرید و درمانی، آن را به محله‌ای پرتحرک برای سکونت و کسب‌وکار تبدیل کرده است.',
+    why: 'املاک راد ملک اداری، تجاری و مسکونی تجریش را برای فروش و اجاره عرضه می‌کند و با مشاوره‌ی دقیق کنار شماست.'
+  },
+  'اوین': {
+    intro: 'اوین در شمال‌غرب تهران، با فضای سبز و آرام‌تر نسبت به مرکز شهر، گزینه‌ای مناسب برای سکونت و مجموعه‌های اقامتی و اداری است و به بزرگراه‌های اصلی دسترسی دارد.',
+    why: 'املاک راد در خرید، فروش و اجاره‌ی ملک مسکونی، اداری و مجموعه‌های مبله‌ی اوین مشاوره می‌دهد.'
+  },
+  'ولیعصر': {
+    intro: 'خیابان ولیعصر از مهم‌ترین محورهای تهران است و املاک اداری و تجاری بر این خیابان و محدوده‌ی توانیر از موقعیت‌های بسیار پرتقاضا برای کسب‌وکار محسوب می‌شوند.',
+    why: 'املاک راد املاک اداری و تجاری موجود در محور ولیعصر و توانیر را برای خرید و اجاره عرضه می‌کند.'
+  },
+  'فرشته': {
+    intro: 'فرشته از محله‌های اعیان‌نشین شمال تهران با ویلاها و ساختمان‌های مرغوب و فضایی آرام است و برای سکونت و فعالیت اداری مورد توجه قرار دارد.',
+    why: 'املاک راد در خرید، فروش و اجاره‌ی ویلا و ملک اداری و مسکونی فرشته مشاوره‌ی تخصصی می‌دهد.'
+  },
+  'جردن': {
+    en: 'Jordan',
+    intro: 'جردن (بلوار آفریقا) یکی از شناخته‌شده‌ترین و پرتردد‌ترین محورهای شمال تهران است. دسترسی آسان به بزرگراه‌های اصلی، مترو، مراکز اداری، بانک‌ها و رستوران‌ها باعث شده این محله هم برای سکونت و هم برای دفتر کار و فعالیت تجاری یکی از گزینه‌های اصلی باشد.',
+    why: 'مشاور املاک رضایی (املاک راد) با دفتر در بلوار گلشهر، خیابان جردن، سال‌ها در خرید، فروش، رهن و اجاره‌ی واحدهای مسکونی و اداری این محله فعال است و از قیمت‌های روز و ویژگی‌های هر ساختمان اطلاع دقیق دارد.'
+  },
+  'میرداماد': {
+    en: 'Mirdamad',
+    intro: 'میرداماد یکی از مهم‌ترین محورهای اداری و تجاری شمال تهران است. برج‌ها و ساختمان‌های اداری، دسترسی به مترو و بزرگراه‌ها و نزدیکی به مراکز خرید و خدمات، این محله را برای دفتر کار، شرکت و سکونت جذاب کرده است.',
+    why: 'املاک راد در زمینه‌ی خرید و فروش و رهن و اجاره‌ی املاک اداری و مسکونی میرداماد مشاوره‌ی تخصصی می‌دهد و در انتخاب واحد مناسب با بودجه و نیاز شما کنار شماست.'
+  },
+  'ونک': {
+    en: 'Vanak',
+    intro: 'ونک با میدان معروفش، پارک ونک و دسترسی عالی به مترو، اتوبان‌ها و مراکز خرید و درمانی، یکی از محله‌های مطلوب برای سکونت و کار در شمال تهران است. ترکیب بافت مسکونی و اداری باعث تنوع زیاد ملک در این محدوده شده است.',
+    why: 'املاک راد با شناخت کامل از بازار ونک، در خرید، فروش، رهن و اجاره‌ی آپارتمان و واحد اداری به شما کمک می‌کند تا با اطمینان و قیمت منصفانه به نتیجه برسید.'
+  }
+};
+
+async function handleAreaPage(request, env, url) {
+  const assetReq = new Request(new URL('/area.html', url).toString(), { method: 'GET' });
+  const res = await env.ASSETS.fetch(assetReq);
+  const name = (url.searchParams.get('name') || '').trim();
+  const info = AREA_INFO[name];
+  let html = await res.text();
+  const headers = new Headers({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+  if (!info) {
+    // بدون محله‌ی معتبر: صفحه نباید جدا ایندکس بشه
+    html = html.replace('</head>', '<meta name="robots" content="noindex,follow">\n</head>');
+    return new Response(html, { status: 200, headers });
+  }
+  const base = 'https://realestaterezaei.ir';
+  const canon = base + '/area.html?name=' + encodeURIComponent(name);
+  const title = `املاک ${name} تهران | خرید، فروش و اجاره ملک اداری و مسکونی در ${name} | املاک راد`;
+  const desc = `خرید، فروش، رهن و اجاره‌ی ملک اداری، تجاری و مسکونی در ${name} تهران. لیست به‌روز آگهی‌ها با مشاوره‌ی تخصصی رضایی، مشاور املاک با بیش از ۱۵ سال تجربه.`;
+  const faq = [
+    [`برای خرید ملک در ${name} چطور مشاوره بگیرم؟`, `می‌تونید با شماره‌ی ۰۹۱۲۴۰۹۶۹۷۰ یا ۰۲۱۲۲۰۵۵۵۵۰ تماس بگیرید یا از دکمه‌ی واتساپ سایت پیام بدید. مشاوران املاک راد بر اساس بودجه و نیازتون ملک‌های مناسب ${name} رو معرفی می‌کنن.`],
+    [`آیا در ${name} ملک اداری هم برای فروش و اجاره موجود است؟`, `بله، املاک راد در ${name} هم ملک مسکونی و هم واحد اداری و تجاری برای خرید و رهن و اجاره دارد. با فیلتر «فروش» و «اجاره» بالای این صفحه، آگهی‌های موجود رو ببینید.`],
+    [`قیمت ملک در ${name} چقدر است؟`, `قیمت به متراژ، سن بنا، طبقه و موقعیت دقیق بستگی دارد. قیمت هر ملک در کارت آگهی نوشته شده و برای ارزیابی دقیق می‌تونید با مشاور تماس بگیرید.`]
+  ];
+  const others = Object.keys(AREA_INFO).filter(n => n !== name);
+  const seoBlock = `<section class="aseo" aria-label="درباره‌ی ${escapeHtml(name)}">
+<div class="crumb"><a href="/">خانه</a> › <a href="/area.html?name=${encodeURIComponent(name)}">املاک ${escapeHtml(name)}</a></div>
+<h2>خرید، فروش و اجاره ملک در ${escapeHtml(name)}</h2>
+<p>${escapeHtml(info.intro)}</p>
+<p>${escapeHtml(info.why)}</p>
+<h2>سوالات متداول درباره‌ی ملک در ${escapeHtml(name)}</h2>
+${faq.map(q => `<h3>${escapeHtml(q[0])}</h3><p>${escapeHtml(q[1])}</p>`).join('\n')}
+<h2>مناطق و دسته‌های دیگر</h2>
+<div class="links">${others.map(n => `<a href="/area.html?name=${encodeURIComponent(n)}">املاک ${escapeHtml(n)}</a>`).join('')}<a href="/sale.html">فروش ملک</a><a href="/rent.html">رهن و اجاره</a><a href="/about.html">درباره‌ی ما</a></div>
+</section>`;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'CollectionPage', name: `املاک ${name} تهران`, url: canon, description: desc, inLanguage: 'fa-IR', isPartOf: { '@type': 'WebSite', name: 'املاک راد', url: base + '/' } },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'خانه', item: base + '/' },
+        { '@type': 'ListItem', position: 2, name: `املاک ${name}`, item: canon } ] },
+      { '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }
+    ]
+  };
+  const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
+  const t = escapeHtml(title), d = escapeHtml(desc);
+  html = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${d}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${t}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${d}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeHtml(canon)}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${t}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${d}">`)
+    .replace('<em id="aname">منطقه</em>', `<em id="aname">${escapeHtml(name)}</em>`)
+    .replace('<!--AREA_SEO-->', seoBlock)
+    .replace('</head>', `<link rel="canonical" href="${escapeHtml(canon)}">\n${ldTag}\n</head>`);
+  return new Response(html, { status: 200, headers });
+}
+
 async function handleSitemap(env) {
   const base = 'https://realestaterezaei.ir';
   const today = new Date().toISOString().slice(0, 10);
   const pages = [
-    ['/index.html', 'daily', '1.0'],
+    ['/', 'daily', '1.0'],
     ['/sale.html', 'daily', '0.9'],
     ['/sale.html?category=commercial', 'daily', '0.8'],
     ['/sale.html?category=residential', 'daily', '0.8'],
     ['/rent.html', 'daily', '0.9'],
     ['/rent.html?category=commercial', 'daily', '0.8'],
     ['/rent.html?category=residential', 'daily', '0.8'],
-    ['/area.html?name=' + encodeURIComponent('جردن'), 'daily', '0.8'],
-    ['/area.html?name=' + encodeURIComponent('میرداماد'), 'daily', '0.8'],
-    ['/area.html?name=' + encodeURIComponent('ونک'), 'daily', '0.8'],
+    ...Object.keys(AREA_INFO).map(n => ['/area.html?name=' + encodeURIComponent(n), 'daily', '0.8']),
     ['/about.html', 'monthly', '0.6'],
     ['/calculator.html', 'monthly', '0.5'],
     ['/commission.html', 'monthly', '0.5']

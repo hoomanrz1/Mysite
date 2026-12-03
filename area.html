@@ -167,6 +167,13 @@ img{max-width:100%}
 .anames a{padding:8px 18px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:14px}
 .anames a.on{background:#F0C770;color:#1A1405;font-weight:700}
 .empty{grid-column:1/-1;text-align:center;color:#5A6373;padding:40px 0}
+
+.aseo{max-width:860px;margin:10px auto 60px;color:#2A3446;line-height:2}
+.aseo h2{font-size:24px;font-weight:900;color:#0F1A2B;margin:36px 0 10px}
+.aseo h3{font-size:17px;font-weight:800;color:#0F1A2B;margin:18px 0 4px}
+.aseo p{margin:0 0 10px;font-size:15px}
+.aseo .crumb{font-size:13px;color:#5A6373;margin-bottom:18px}.aseo .crumb a{color:#8A6A1F}
+.aseo .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.aseo .links a{padding:8px 18px;border:1px solid #E3DCCB;border-radius:99px;background:#fff;color:#17202E;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -190,19 +197,18 @@ img{max-width:100%}
 <section class="ahead"><div class="wrap">
 <h1>املاک <em id="aname">منطقه</em></h1>
 <p id="acount">در حال بارگذاری…</p>
-<div class="anames"><a href="area.html?name=جردن" data-n="جردن">جردن</a><a href="area.html?name=میرداماد" data-n="میرداماد">میرداماد</a><a href="area.html?name=ونک" data-n="ونک">ونک</a></div>
+<div class="anames"><a href="area.html?name=جردن" data-n="جردن">جردن</a><a href="area.html?name=ونک" data-n="ونک">ونک</a><a href="area.html?name=میرداماد" data-n="میرداماد">میرداماد</a><a href="area.html?name=الهیه" data-n="الهیه">الهیه</a><a href="area.html?name=زعفرانیه" data-n="زعفرانیه">زعفرانیه</a><a href="area.html?name=گاندی" data-n="گاندی">گاندی</a><a href="area.html?name=آرژانتین" data-n="آرژانتین">آرژانتین</a><a href="area.html?name=قیطریه" data-n="قیطریه">قیطریه</a><a href="area.html?name=تجریش" data-n="تجریش">تجریش</a><a href="area.html?name=اوین" data-n="اوین">اوین</a><a href="area.html?name=ولیعصر" data-n="ولیعصر">ولیعصر</a><a href="area.html?name=فرشته" data-n="فرشته">فرشته</a></div>
 </div></section>
 <div class="wrap">
 <div class="atabs" role="tablist"><button type="button" class="on" data-f="all">همه</button><button type="button" data-f="sale">فروش</button><button type="button" data-f="rent">اجاره</button></div>
 <section class="sec" style="padding-top:28px"><div class="cards" id="randomPropertiesGrid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></section>
+<!--AREA_SEO-->
 </div>
 <footer class="foot"><div class="wrap">
 <div style="margin-bottom:10px"><a class="fl" href="sale.html">فروش</a><a class="fl" href="rent.html">اجاره</a><a class="fl" href="about.html">درباره ما</a><a class="fl" href="calculator.html">ماشین‌حساب</a></div>
 <div>© ۱۴۰۵ املاک راد - تمامی حقوق محفوظ است</div>
 <div style="margin-top:14px;display:flex;justify-content:center"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8326530&Code=3uYaWkuAebbHexw0sFsZwI7EZYl1x4YG'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8326530&Code=3uYaWkuAebbHexw0sFsZwI7EZYl1x4YG' alt='نماد اعتماد الکترونیکی' style='cursor:pointer' code='3uYaWkuAebbHexw0sFsZwI7EZYl1x4YG'></a></div>
 </div></footer>
-
-<a class="wa" href="https://wa.me/989124096970?text=سلام، سوالی درباره ملک دارم" target="_blank" rel="noopener" aria-label="تماس در واتساپ"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.400 8.400 0 0 1-12.400 7.400L3 20.500l1.700-5.400A8.400 8.400 0 1 1 21 11.500z"/></svg></a>
 
 <a class="wa" href="https://wa.me/989124096970?text=سلام، سوالی درباره ملک دارم" target="_blank" rel="noopener" aria-label="تماس در واتساپ"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.400 8.400 0 0 1-12.400 7.400L3 20.500l1.700-5.400A8.400 8.400 0 1 1 21 11.500z"/></svg></a>
 
@@ -241,13 +247,14 @@ function card(p){
 var NAME=new URLSearchParams(location.search).get('name')||'';
 var ALL=[],FILTER='all';
 document.getElementById('aname').textContent=NAME||'همهٔ مناطق';
-document.title='املاک '+(NAME||'')+' | خرید، فروش و اجاره در '+(NAME||'تهران')+' | املاک راد';
+if(!document.querySelector('link[rel=canonical]'))document.title='املاک '+(NAME||'')+' | خرید، فروش و اجاره در '+(NAME||'تهران')+' | املاک راد';
 var cl=document.querySelector('link[rel=canonical]');if(!cl){cl=document.createElement('link');cl.rel='canonical';document.head.appendChild(cl);}cl.href='https://realestaterezaei.ir/area.html'+(NAME?'?name='+encodeURIComponent(NAME):'');
-var md=document.querySelector('meta[name=description]');if(md&&NAME)md.content='املاک فروش و اجارهٔ اداری و مسکونی در '+NAME+' تهران؛ مشاورهٔ تخصصی املاک راد.';
+var md=document.querySelector('meta[name=description]');if(md&&NAME&&md.content.indexOf(NAME)<0)md.content='املاک فروش و اجارهٔ اداری و مسکونی در '+NAME+' تهران؛ مشاورهٔ تخصصی املاک راد.';
 document.querySelectorAll('.anames a').forEach(function(a){if(a.dataset.n===NAME)a.classList.add('on');});
 function render(){
   var grid=document.getElementById('randomPropertiesGrid');
-  var list=ALL.filter(function(p){return !NAME||((p.location||'')+' '+(p.title||'')).indexOf(NAME)!==-1;});
+  var KEYS=({"آرژانتین": ["آرژانتین", "وزرا"], "قیطریه": ["قیطریه", "اندرزگو"], "ولیعصر": ["ولیعصر", "توانیر"]})[NAME]||[NAME];
+  var list=ALL.filter(function(p){var t=(p.location||'')+' '+(p.title||'');return !NAME||KEYS.some(function(k){return t.indexOf(k)!==-1;});});
   document.getElementById('acount').textContent=list.length?(list.length.toLocaleString('fa-IR')+' ملک فعال'):'';
   if(FILTER!=='all')list=list.filter(function(p){return p.type===FILTER;});
   grid.innerHTML=list.length?list.map(card).join(''):'<p class="empty">ملکی با این مشخصات ثبت نشده است.<br>برای اطلاع از املاک جدید با ما تماس بگیرید: <a href="tel:09124096970" dir="ltr" style="color:#8A5E10;font-weight:700">0912 409 6970</a></p>';
