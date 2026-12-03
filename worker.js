@@ -6,6 +6,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // صفحه‌ی اصلی فقط یک آدرس دارد: /index.html همیشه به / ریدایرکت می‌شود
+    if (url.pathname === '/index.html' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return new Response(null, { status: 301, headers: { Location: 'https://realestaterezaei.ir/' + url.search, 'Cache-Control': 'public, max-age=3600' } });
+    }
+
     // نقشهٔ سایت خودکار: همهٔ صفحه‌ها + تک‌تک ملک‌ها (برای گوگل)
     if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
       return handleSitemap(env);
@@ -48,6 +53,10 @@ export default {
     const page = getPageName(url.pathname);
     if (page && request.method === 'GET') {
       ctx.waitUntil(trackVisit(env, page));
+    }
+
+    if (page === 'home' && (request.method === 'GET')) {
+      return handleHome(request, env, url);
     }
 
     return env.ASSETS.fetch(request);
@@ -281,12 +290,59 @@ const AREA_INFO = {
   }
 };
 
+// نام‌های هم‌معنی که باید به یک محله بروند (اختیاری). محله‌های جدید بدون هیچ تنظیمی خودکار ساخته می‌شن.
+const AREA_ALIASES = { 'آرژانتین': ['وزرا'], 'قیطریه': ['اندرزگو'], 'ولیعصر': ['توانیر'] };
+const AREA_ALIAS_REV = {};
+for (const k of Object.keys(AREA_ALIASES)) for (const a of AREA_ALIASES[k]) AREA_ALIAS_REV[a] = k;
+
+function areaKeys(name) { return [name].concat(AREA_ALIASES[name] || []); }
+
+// محله‌ها از روی «موقعیت» ملک‌های واقعی ساخته می‌شن؛ هر محله‌ی جدیدی که ملک بگیره خودکار صفحه، لینک و سایت‌مپ پیدا می‌کنه.
+async function getAreas(env) {
+  let data = [];
+  try { data = (await env.PROPERTIES_KV.get('properties', 'json')) || []; } catch (e) { data = []; }
+  const counts = new Map();
+  for (const p of data) {
+    if (!p || p.hidden) continue;
+    let loc = String(p.location || '').trim().replace(/\s+/g, ' ');
+    if (!loc || loc.length > 25 || /[\/،,]/.test(loc)) continue;
+    loc = AREA_ALIAS_REV[loc] || loc;
+    counts.set(loc, (counts.get(loc) || 0) + 1);
+  }
+  for (const k of Object.keys(AREA_INFO)) if (!counts.has(k)) counts.set(k, 0);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count, keys: areaKeys(name) }));
+}
+
+function areaText(name) {
+  return AREA_INFO[name] || {
+    intro: `املاک راد ملک‌های مسکونی، اداری و تجاری ${name} تهران را برای خرید، فروش، رهن و اجاره عرضه می‌کند. در این صفحه آخرین آگهی‌های موجود در ${name} را می‌بینید.`,
+    why: `برای دریافت قیمت روز، بازدید از ملک یا مشاوره‌ی تخصصی درباره‌ی ${name} با دفتر املاک راد تماس بگیرید.`
+  };
+}
+
+async function handleHome(request, env, url) {
+  const res = await env.ASSETS.fetch(new Request(new URL('/index.html', url).toString(), { method: 'GET' }));
+  let html = await res.text();
+  const areas = await getAreas(env);
+  const nav = '<nav class="fareas" aria-label="محله‌ها"><b>محله‌ها:</b>' +
+    areas.map(a => `<a href="area.html?name=${encodeURIComponent(a.name)}">${escapeHtml(a.name)}</a>`).join('') + '</nav>';
+  html = html.replace(/<!--AL-->[\s\S]*?<!--\/AL-->/, nav);
+  return new Response(html, { status: res.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
+}
+
 async function handleAreaPage(request, env, url) {
   const assetReq = new Request(new URL('/area.html', url).toString(), { method: 'GET' });
   const res = await env.ASSETS.fetch(assetReq);
   const name = (url.searchParams.get('name') || '').trim();
-  const info = AREA_INFO[name];
+  const areas = await getAreas(env);
+  const known = areas.find(a => a.name === name);
+  const info = known ? areaText(name) : null;
   let html = await res.text();
+  const ak = {};
+  areas.forEach(a => { ak[a.name] = a.keys; });
+  const chips = areas.map(a => `<a href="area.html?name=${encodeURIComponent(a.name)}" data-n="${escapeHtml(a.name)}">${escapeHtml(a.name)}</a>`).join('');
+  html = html.replace(/<!--AN-->[\s\S]*?<!--\/AN-->/, chips)
+    .replace('</head>', '<script>window.__AK=' + JSON.stringify(ak).replace(/</g, '\\u003c') + ';</script>\n</head>');
   const headers = new Headers({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
   if (!info) {
     // بدون محله‌ی معتبر: صفحه نباید جدا ایندکس بشه
@@ -302,7 +358,7 @@ async function handleAreaPage(request, env, url) {
     [`آیا در ${name} ملک اداری هم برای فروش و اجاره موجود است؟`, `بله، املاک راد در ${name} هم ملک مسکونی و هم واحد اداری و تجاری برای خرید و رهن و اجاره دارد. با فیلتر «فروش» و «اجاره» بالای این صفحه، آگهی‌های موجود رو ببینید.`],
     [`قیمت ملک در ${name} چقدر است؟`, `قیمت به متراژ، سن بنا، طبقه و موقعیت دقیق بستگی دارد. قیمت هر ملک در کارت آگهی نوشته شده و برای ارزیابی دقیق می‌تونید با مشاور تماس بگیرید.`]
   ];
-  const others = Object.keys(AREA_INFO).filter(n => n !== name);
+  const others = areas.map(a => a.name).filter(n => n !== name);
   const seoBlock = `<section class="aseo" aria-label="درباره‌ی ${escapeHtml(name)}">
 <div class="crumb"><a href="/">خانه</a> › <a href="/area.html?name=${encodeURIComponent(name)}">املاک ${escapeHtml(name)}</a></div>
 <h2>خرید، فروش و اجاره ملک در ${escapeHtml(name)}</h2>
@@ -342,6 +398,7 @@ ${faq.map(q => `<h3>${escapeHtml(q[0])}</h3><p>${escapeHtml(q[1])}</p>`).join('\
 async function handleSitemap(env) {
   const base = 'https://realestaterezaei.ir';
   const today = new Date().toISOString().slice(0, 10);
+  const areaList = await getAreas(env);
   const pages = [
     ['/', 'daily', '1.0'],
     ['/sale.html', 'daily', '0.9'],
@@ -350,7 +407,7 @@ async function handleSitemap(env) {
     ['/rent.html', 'daily', '0.9'],
     ['/rent.html?category=commercial', 'daily', '0.8'],
     ['/rent.html?category=residential', 'daily', '0.8'],
-    ...Object.keys(AREA_INFO).map(n => ['/area.html?name=' + encodeURIComponent(n), 'daily', '0.8']),
+    ...areaList.map(a => ['/area.html?name=' + encodeURIComponent(a.name), 'daily', '0.8']),
     ['/about.html', 'monthly', '0.6'],
     ['/calculator.html', 'monthly', '0.5'],
     ['/commission.html', 'monthly', '0.5']
