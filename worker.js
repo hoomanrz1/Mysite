@@ -278,6 +278,17 @@ async function handlePropertyPage(request, env, url) {
     }
   }
 
+  // آدرس‌های قدیمی/تکراری (مثل /property?id=... یا اسم اشتباه) با ریدایرکت ۳۰۱ به آدرس اصلی ملک می‌رن تا گوگل نسخه‌ی تکراری نبینه
+  if (property && (request.method === 'GET' || request.method === 'HEAD')) {
+    const canonPath = '/property/' + sitemapSlug(property.title) + '-' + property.id;
+    let curPath = url.pathname;
+    try { curPath = decodeURIComponent(curPath); } catch (e) {}
+    const isPageUrl = curPath === '/property' || curPath === '/property.html' || curPath.split('/').length === 3;
+    if (isPageUrl && curPath !== canonPath) {
+      return new Response(null, { status: 301, headers: { Location: 'https://realestaterezaei.ir' + encodeURI(canonPath), 'Cache-Control': 'public, max-age=3600' } });
+    }
+  }
+
   // هرچی باید بالای <head> (درست زیر meta charset) بشینه؛ ربات‌های واتساپ و تلگرام فقط ابتدای صفحه رو می‌خونن،
   // پس تگ‌های پیش‌نمایش (og:...) باید اول از همه باشن.
   let headTop = '';
