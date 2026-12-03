@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>پنل مدیریت | املاک راد</title>
 <link rel="stylesheet" href="/assets/tailwind.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" media="print" onload="this.media='all'">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/light.css">
+<link rel="stylesheet" href="/assets/admin.css">
 <style>
 body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 .tab-btn.active { background: #fbbf24; color: #111827; }
@@ -16,6 +16,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 </style>
 </head>
 <body class="bg-zinc-950 text-zinc-200 min-h-screen">
+<div id="toast" class="adm-toast" role="status" aria-live="polite"></div>
 
 <!-- Login Screen -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center px-6">
@@ -34,47 +35,23 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 </div>
 
 <!-- Admin Dashboard -->
-<div id="dashboard" class="hidden max-w-5xl mx-auto px-6 py-12">
-  <div class="flex justify-between items-center mb-8">
-    <h1 class="text-3xl font-bold">پنل مدیریت املاک</h1>
-    <div class="flex items-center gap-5">
-      <a href="index.html" class="text-amber-400 hover:text-amber-300">بازگشت به سایت</a>
-      <button onclick="document.getElementById('passwordCard').classList.toggle('hidden')" class="text-zinc-400 hover:text-white flex items-center gap-2">
-        <i class="fas fa-key"></i> تغییر رمز
-      </button>
-      <button onclick="logout()" class="text-red-400 hover:text-red-300 flex items-center gap-2">
-        <i class="fas fa-right-from-bracket"></i> خروج
-      </button>
-    </div>
-  </div>
-
-  <!-- Site Stats (فقط پنل ادمین) -->
-  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-8">
-    <h2 class="text-xl font-bold mb-6"><i class="fas fa-chart-line text-amber-400 ml-2"></i>آمار بازدید سایت</h2>
-    <div id="statsSummary" class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-6">
-      <p class="text-zinc-500 col-span-full">در حال بارگذاری...</p>
-    </div>
-    <div id="statsDetails" class="hidden grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div>
-        <h3 class="text-sm text-zinc-400 mb-3">۷ روز اخیر</h3>
-        <div id="statsDaily" class="space-y-2"></div>
+<div id="dashboard" class="hidden">
+  <header class="adm-top">
+    <div class="adm-top-in">
+      <div class="adm-brand">
+        <span class="adm-logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM10 20v-6h4v6"/></svg></span>
+        <div><b>املاک راد</b><small>پنل مدیریت</small></div>
       </div>
-      <div>
-        <h3 class="text-sm text-zinc-400 mb-3">بازدید به تفکیک صفحه</h3>
-        <div id="statsPages" class="space-y-2"></div>
+      <div class="adm-top-actions">
+        <a href="/" target="_blank" class="adm-link"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>مشاهده سایت</span></a>
+        <button onclick="document.getElementById('passwordCard').classList.toggle('hidden')" class="adm-link"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>تغییر رمز</span></button>
+        <button onclick="logout()" class="adm-link adm-danger"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>خروج</span></button>
       </div>
     </div>
-  </div>
+  </header>
+  <div class="adm-wrap">
 
-  <!-- Contact Leads (پیام‌های فرم تماس سایت) -->
-  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-8">
-    <h2 class="text-xl font-bold mb-6"><i class="fas fa-envelope text-amber-400 ml-2"></i>پیام‌های تماس سایت</h2>
-    <div id="leadsList" class="space-y-3">
-      <p class="text-zinc-500 text-sm">در حال بارگذاری...</p>
-    </div>
-  </div>
-
-  <!-- Change Password -->
+<!-- Change Password -->
   <div id="passwordCard" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-8">
     <h2 class="text-xl font-bold mb-6">تغییر رمز عبور</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -97,25 +74,67 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
     <p id="passwordMessage" class="mt-4 text-sm"></p>
   </div>
 
-  <!-- Tabs -->
-  <div class="flex gap-3 mb-8 bg-zinc-900 border border-zinc-800 rounded-2xl p-2">
-    <button id="tabBtnProperties" onclick="switchTab('properties')" class="tab-btn active flex-1 py-3 rounded-xl font-bold transition">
-      <i class="fas fa-building ml-2"></i> املاک
-    </button>
-    <button id="tabBtnCustomers" onclick="switchTab('customers')" class="tab-btn flex-1 py-3 rounded-xl font-bold transition text-zinc-300">
-      <i class="fas fa-users ml-2"></i> مشتریان
-    </button>
-    <button id="tabBtnOwners" onclick="switchTab('owners')" class="tab-btn flex-1 py-3 rounded-xl font-bold transition text-zinc-300">
-      <i class="fas fa-key ml-2"></i> مالکین
-    </button>
+    <nav class="adm-tabs" aria-label="بخش‌ها">
+    <button id="tabBtnDashboard" onclick="switchTab('dashboard')" class="tab-btn active"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l3-4 3 2 4-6"/></svg><span>داشبورد</span></button>
+    <button id="tabBtnProperties" onclick="switchTab('properties')" class="tab-btn"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg><span>املاک</span></button>
+    <button id="tabBtnCustomers" onclick="switchTab('customers')" class="tab-btn"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-3.500 3-6 7-6s7 2.500 7 6"/><circle cx="17" cy="9" r="2.500"/><path d="M17 14c3 0 5 2 5 5"/></svg><span>مشتریان</span></button>
+    <button id="tabBtnOwners" onclick="switchTab('owners')" class="tab-btn"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>مالکین</span></button>
+    <button id="tabBtnMessages" onclick="switchTab('messages')" class="tab-btn"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>پیام‌ها</span><em id="msgBadge" class="adm-badge hidden">0</em></button>
+  </nav>
+
+  <!-- ===== داشبورد ===== -->
+  <div id="tabDashboard">
+    <div id="dashCounters" class="adm-counters"></div>
+    <div class="adm-quick">
+      <button class="adm-btn adm-btn-gold" onclick="newProperty()"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>افزودن ملک جدید</span></button>
+      <button class="adm-btn" onclick="switchTab('customers');openForm('customer')"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>مشتری جدید</span></button>
+      <button class="adm-btn" onclick="switchTab('owners');openForm('owner')"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>مالک جدید</span></button>
+    </div>
+    <div class="adm-card" id="recentLeadsCard">
+      <div class="adm-card-h"><h2>آخرین پیام‌های مشتریان</h2><button class="adm-link" onclick="switchTab('messages')">همه پیام‌ها</button></div>
+      <div id="recentLeads" class="space-y-3"><p class="text-zinc-500 text-sm">در حال بارگذاری...</p></div>
+    </div>
+    <!-- Site Stats (فقط پنل ادمین) -->
+  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-6">
+    <h2 class="text-xl font-bold mb-6"><svg class="ic text-amber-400 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l3-4 3 2 4-6"/></svg>آمار بازدید سایت</h2>
+    <div id="statsSummary" class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-6">
+      <p class="text-zinc-500 col-span-full">در حال بارگذاری...</p>
+    </div>
+    <div id="statsDetails" class="hidden grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div>
+        <h3 class="text-sm text-zinc-400 mb-3">۷ روز اخیر</h3>
+        <div id="statsDaily" class="space-y-2"></div>
+      </div>
+      <div>
+        <h3 class="text-sm text-zinc-400 mb-3">بازدید به تفکیک صفحه</h3>
+        <div id="statsPages" class="space-y-2"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- ================= PROPERTIES TAB ================= -->
-  <div id="tabProperties">
+  
+  </div>
+
+  <!-- ===== پیام‌ها ===== -->
+  <div id="tabMessages" class="hidden">
+    <!-- Contact Leads (پیام‌های فرم تماس سایت) -->
+  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-8">
+    <h2 class="text-xl font-bold mb-6"><svg class="ic text-amber-400 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>پیام‌های تماس سایت</h2>
+    <div id="leadsList" class="space-y-3">
+      <p class="text-zinc-500 text-sm">در حال بارگذاری...</p>
+    </div>
+  </div>
+
+  
+  </div>
+
+<!-- ================= PROPERTIES TAB ================= -->
+  <div id="tabProperties" class="hidden">
+  <div class="adm-toolbar"><h2 class="adm-title">املاک</h2><button class="adm-btn adm-btn-gold" onclick="newProperty()"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>افزودن ملک جدید</span></button></div>
 
   <!-- Add / Edit Property Form -->
-  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-10">
-    <h2 id="formTitle" class="text-xl font-bold mb-6">افزودن ملک جدید</h2>
+  <div id="propFormCard" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-10 adm-formcard">
+    <div class="adm-card-h"><h2 id="formTitle" class="text-xl font-bold">افزودن ملک جدید</h2><button type="button" onclick="cancelEdit()" class="adm-link"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>بستن</span></button></div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div>
         <label class="block text-amber-400 text-sm mb-2">نوع معامله</label>
@@ -277,7 +296,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
       </div>
       <div id="imagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-4"></div>
       <label id="addImageLabel" class="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-5 py-3 rounded-xl cursor-pointer">
-        <i class="fas fa-upload"></i>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
         <span id="uploadLabel">افزودن عکس</span>
         <input id="p_imageFile" type="file" accept="image/*" multiple class="hidden" onchange="uploadImage()">
       </label>
@@ -286,14 +305,14 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
     <!-- Owner (private - admin only) -->
     <div class="mt-8 pt-6 border-t border-zinc-800">
       <label class="text-amber-400 font-semibold flex items-center gap-2">
-        <i class="fas fa-lock text-xs"></i> مالک ملک (فقط برای شما قابل مشاهده است، هیچ‌جای عمومی سایت نشون داده نمی‌شه)
+        <svg class="ic text-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> مالک ملک (فقط برای شما قابل مشاهده است، هیچ‌جای عمومی سایت نشون داده نمی‌شه)
       </label>
       <div class="flex gap-2 mt-3">
         <select id="p_ownerId" class="flex-1 bg-zinc-950 border border-zinc-700 rounded-xl py-3 px-4">
           <option value="">— بدون مالک ثبت‌شده —</option>
         </select>
         <button type="button" onclick="document.getElementById('newOwnerInlineForm').classList.toggle('hidden')" class="bg-zinc-800 hover:bg-zinc-700 text-white px-4 rounded-xl">
-          <i class="fas fa-plus ml-1"></i> مالک جدید
+          <svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> مالک جدید
         </button>
       </div>
       <div id="newOwnerInlineForm" class="hidden mt-4 bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-3">
@@ -312,7 +331,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
       <div class="flex justify-between items-center mb-4">
         <label class="text-amber-400 font-semibold">ویژگی‌های دلخواه (اختیاری)</label>
         <button type="button" onclick="addExtraFieldRow()" class="text-sm bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded-xl">
-          <i class="fas fa-plus ml-1"></i> افزودن ویژگی
+          <svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن ویژگی
         </button>
       </div>
       <p class="text-zinc-500 text-xs mb-3">نکته: هر ردیف رو کامل پر کنید (هم «نام ویژگی» و هم «مقدار»)، وگرنه توی صفحه ملک نمایش داده نمی‌شه.</p>
@@ -321,7 +340,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 
     <div class="flex gap-4 mt-6">
       <button id="submitBtn" onclick="submitProperty()" class="bg-amber-400 hover:bg-amber-300 text-black font-bold py-3 px-8 rounded-2xl transition">
-        <i class="fas fa-plus ml-2"></i> افزودن ملک
+        <svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن ملک
       </button>
       <button id="cancelBtn" onclick="cancelEdit()" class="hidden bg-zinc-700 hover:bg-zinc-600 text-white font-bold py-3 px-8 rounded-2xl transition">
         لغو ویرایش
@@ -332,14 +351,16 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 
   <!-- Properties List -->
   <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-xl font-bold">لیست املاک ثبت‌شده</h2>
-      <div class="relative w-64">
-        <input id="propertySearchInput" type="text" placeholder="جستجو عنوان، منطقه..." oninput="renderPropertiesList()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl py-2 px-4 pr-9 text-sm">
-        <i class="fas fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
-      </div>
+    <div class="adm-card-h"><h2>لیست املاک ثبت‌شده <small id="pfCount" class="adm-muted"></small></h2></div>
+    <div class="adm-filters">
+      <div class="adm-search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="propertySearchInput" type="text" placeholder="جستجوی عنوان، محله..." oninput="renderPropertiesList()"></div>
+      <select id="pfType" onchange="renderPropertiesList()"><option value="">همه معاملات</option><option value="sale">فروش</option><option value="rent">اجاره</option></select>
+      <select id="pfCat" onchange="renderPropertiesList()"><option value="">همه دسته‌ها</option><option value="residential">مسکونی</option><option value="commercial">اداری</option></select>
+      <select id="pfStatus" onchange="renderPropertiesList()"><option value="">همه وضعیت‌ها</option><option value="visible">نمایش در سایت</option><option value="hidden">مخفی</option></select>
+      <select id="pfArea" onchange="renderPropertiesList()"><option value="">همه محله‌ها</option></select>
+      <select id="pfSort" onchange="renderPropertiesList()"><option value="new">جدیدترین</option><option value="old">قدیمی‌ترین</option><option value="title">بر اساس عنوان</option></select>
     </div>
-    <div id="propertiesList" class="space-y-4">
+    <div id="propertiesList" class="adm-plist">
       <p class="text-zinc-500">در حال بارگذاری...</p>
     </div>
   </div>
@@ -348,9 +369,10 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 
   <!-- ================= CUSTOMERS TAB ================= -->
   <div id="tabCustomers" class="hidden">
+  <div class="adm-toolbar"><h2 class="adm-title">مشتریان</h2><button class="adm-btn adm-btn-gold" onclick="openForm('customer')"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>مشتری جدید</span></button></div>
 
-  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-10">
-    <h2 id="customerFormTitle" class="text-xl font-bold mb-6">افزودن مشتری جدید</h2>
+  <div id="custFormCard" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-10 adm-formcard">
+    <div class="adm-card-h"><h2 id="customerFormTitle" class="text-xl font-bold">افزودن مشتری جدید</h2><button type="button" onclick="cancelCustomerEdit()" class="adm-link"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>بستن</span></button></div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       <div>
         <label class="block text-amber-400 text-sm mb-2">نام مشتری</label>
@@ -384,7 +406,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
       <div class="flex gap-3">
         <input id="c_locationInput" type="text" placeholder="مثلا: جردن" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl py-3 px-4" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomerLocation();}">
         <button type="button" onclick="addCustomerLocation()" class="bg-zinc-800 hover:bg-zinc-700 text-white px-5 rounded-xl">
-          <i class="fas fa-plus"></i>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>
       <div id="c_locationsChips" class="flex flex-wrap gap-2 mt-3"></div>
@@ -436,14 +458,14 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
         <div id="c_rentMaxHint" class="number-hint"></div>
       </div>
       <p class="text-zinc-500 text-xs">
-        <i class="fas fa-circle-info ml-1"></i>
+        <svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
         سیستم خودش رهن و اجاره رو با هم می‌سنجه (طبق فرمول محاسبه‌گر: هر ۱۰۰ میلیون رهن ≈ ۳ میلیون اجاره)، پس اگه مشتری فقط رهن کامل بخواد، ملک‌های ترکیبی (رهن + اجاره) هم که ارزش کلشون نزدیکه، پیشنهاد داده می‌شن.
       </p>
     </div>
 
     <div class="flex gap-4 mt-6">
       <button id="customerSubmitBtn" onclick="submitCustomer()" class="bg-amber-400 hover:bg-amber-300 text-black font-bold py-3 px-8 rounded-2xl transition">
-        <i class="fas fa-plus ml-2"></i> افزودن مشتری
+        <svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن مشتری
       </button>
       <button id="customerCancelBtn" onclick="cancelCustomerEdit()" class="hidden bg-zinc-700 hover:bg-zinc-600 text-white font-bold py-3 px-8 rounded-2xl transition">
         لغو ویرایش
@@ -457,7 +479,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
       <h3 class="font-bold">لیست مشتری‌ها</h3>
       <div class="relative w-64">
         <input id="customerSearchInput" type="text" placeholder="جستجو نام، شماره، منطقه..." oninput="renderCustomersList()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl py-2 px-4 pr-9 text-sm">
-        <i class="fas fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+        <svg class="ic absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       </div>
     </div>
     <div id="customersList" class="space-y-3">
@@ -470,9 +492,10 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
 
   <!-- ================= OWNERS TAB (فقط پنل ادمین - هرگز به سایت عمومی نمی‌ره) ================= -->
   <div id="tabOwners" class="hidden">
+  <div class="adm-toolbar"><h2 class="adm-title">مالکین</h2><button class="adm-btn adm-btn-gold" onclick="openForm('owner')"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>مالک جدید</span></button></div>
 
-  <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-10">
-    <h2 id="ownerFormTitle" class="text-xl font-bold mb-6">افزودن مالک جدید</h2>
+  <div id="ownFormCard" class="hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-10 adm-formcard">
+    <div class="adm-card-h"><h2 id="ownerFormTitle" class="text-xl font-bold">افزودن مالک جدید</h2><button type="button" onclick="cancelOwnerEdit()" class="adm-link"><svg class="ic ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>بستن</span></button></div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
       <div>
         <label class="block text-amber-400 text-sm mb-2">نام مالک</label>
@@ -489,7 +512,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
     </div>
     <div class="flex gap-4 mt-6">
       <button id="ownerSubmitBtn" onclick="submitOwner()" class="bg-amber-400 hover:bg-amber-300 text-black font-bold py-3 px-8 rounded-2xl transition">
-        <i class="fas fa-plus ml-2"></i> افزودن مالک
+        <svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن مالک
       </button>
       <button id="ownerCancelBtn" onclick="cancelOwnerEdit()" class="hidden bg-zinc-700 hover:bg-zinc-600 text-white font-bold py-3 px-8 rounded-2xl transition">
         لغو ویرایش
@@ -503,7 +526,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
       <h3 class="font-bold">لیست مالکین</h3>
       <div class="relative w-64">
         <input id="ownerSearchInput" type="text" placeholder="جستجو نام، شماره..." oninput="renderOwnersList()" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl py-2 px-4 pr-9 text-sm">
-        <i class="fas fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+        <svg class="ic absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       </div>
     </div>
     <div id="ownersList" class="space-y-3">
@@ -514,6 +537,7 @@ body { font-family: 'Vazirmatn', system-ui, sans-serif; }
   </div>
   <!-- ================= END OWNERS TAB ================= -->
 
+  </div>
 </div>
 
 <script>
@@ -529,38 +553,46 @@ function timeAgoFa(isoString) {
   return days.toLocaleString('fa-IR') + ' روز پیش';
 }
 
+function leadHtml(l) {
+  const phone = String(l.phone || '');
+  return `
+      <div class="adm-lead ${l.read ? '' : 'unread'}">
+        <div class="adm-lead-main">
+          <div class="adm-lead-top">
+            ${!l.read ? '<span class="adm-dot"></span>' : ''}
+            <b>${escA(l.name)}</b>
+            <a href="tel:${escA(phone)}" class="adm-phone" dir="ltr">${escA(phone)}</a>
+          </div>
+          ${l.message ? `<p class="adm-lead-msg">${escA(l.message)}</p>` : ''}
+          <p class="adm-muted">${timeAgoFa(l.createdAt)}${l.page ? ' — از صفحه‌ی ' + escA(l.page) : ''}</p>
+        </div>
+        <div class="adm-actions">
+          <a href="tel:${escA(phone)}" class="adm-ic" title="تماس"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></a>
+          <a href="https://wa.me/${escA(phone.replace(/^0/, '98'))}" target="_blank" rel="noopener" class="adm-ic adm-ic-green" title="پاسخ در واتساپ"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.400 8.400 0 0 1-12.400 7.400L3 20.500l1.700-5.400A8.400 8.400 0 1 1 21 11.500z"/></svg></a>
+          ${!l.read ? `<button onclick="markLeadRead('${escA(l.id)}')" class="adm-ic adm-ic-gold" title="خوانده شد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></button>` : ''}
+          <button onclick="deleteLead('${escA(l.id)}')" class="adm-ic adm-ic-red" title="حذف"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+        </div>
+      </div>`;
+}
+
 async function loadLeads() {
   const container = document.getElementById('leadsList');
+  const recent = document.getElementById('recentLeads');
   try {
     const res = await fetch('/api/leads');
-    if (!res.ok) { container.innerHTML = '<p class="text-zinc-500 text-sm">خطا در بارگذاری پیام‌ها</p>'; return; }
+    if (!res.ok) { container.innerHTML = '<div class="adm-empty">خطا در بارگذاری پیام‌ها</div>'; return; }
     const leads = await res.json();
+    window.__leads = leads;
     if (leads.length === 0) {
-      container.innerHTML = '<p class="text-zinc-500 text-sm">هنوز پیامی از فرم سایت ثبت نشده.</p>';
-      return;
+      container.innerHTML = '<div class="adm-empty">هنوز پیامی از فرم سایت ثبت نشده.</div>';
+      if (recent) recent.innerHTML = '<div class="adm-empty">هنوز پیامی ثبت نشده.</div>';
+    } else {
+      container.innerHTML = leads.map(leadHtml).join('');
+      if (recent) recent.innerHTML = leads.slice(0, 3).map(leadHtml).join('');
     }
-    container.innerHTML = leads.map(l => `
-      <div class="bg-zinc-950 border ${l.read ? 'border-zinc-800' : 'border-amber-400/50'} rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex-1">
-          <div class="flex items-center gap-2">
-            ${!l.read ? '<span class="w-2 h-2 bg-amber-400 rounded-full"></span>' : ''}
-            <span class="font-semibold">${l.name}</span>
-            <a href="tel:${l.phone}" class="text-amber-400 text-sm" dir="ltr">${l.phone}</a>
-          </div>
-          ${l.message ? `<p class="text-zinc-400 text-sm mt-2">${l.message}</p>` : ''}
-          <p class="text-zinc-600 text-xs mt-2">${timeAgoFa(l.createdAt)}${l.page ? ' — از صفحه‌ی ' + l.page : ''}</p>
-        </div>
-        <div class="flex gap-3 flex-shrink-0">
-          <a href="https://wa.me/${l.phone.replace(/^0/, '98')}" target="_blank" class="text-green-400 hover:text-green-300" title="پاسخ در واتساپ">
-            <i class="fab fa-whatsapp text-lg"></i>
-          </a>
-          ${!l.read ? `<button onclick="markLeadRead('${l.id}')" class="text-amber-400 hover:text-amber-300" title="خوانده شد"><i class="fas fa-check"></i></button>` : ''}
-          <button onclick="deleteLead('${l.id}')" class="text-red-400 hover:text-red-300" title="حذف"><i class="fas fa-trash"></i></button>
-        </div>
-      </div>
-    `).join('');
+    if (typeof updateDash === 'function') updateDash();
   } catch (err) {
-    container.innerHTML = '<p class="text-zinc-500 text-sm">خطا در بارگذاری پیام‌ها</p>';
+    container.innerHTML = '<div class="adm-empty">خطا در بارگذاری پیام‌ها</div>';
   }
 }
 
@@ -606,7 +638,7 @@ async function loadStats() {
       </div>
     `;
 
-    const pageLabels = { index: 'خانه', sale: 'فروش', rent: 'اجاره', about: 'درباره ما', calculator: 'محاسبه‌گر', property: 'صفحه ملک' };
+    const pageLabels = { home: 'صفحه اصلی', index: 'صفحه اصلی', sale: 'فروش', rent: 'اجاره', about: 'درباره ما', calculator: 'ماشین‌حساب', commission: 'کمیسیون', property: 'صفحه ملک', area: 'صفحه محله‌ها' };
 
     document.getElementById('statsDaily').innerHTML = last7.length
       ? last7.map(([date, count]) => `
@@ -756,12 +788,14 @@ function updateCustomerMoneyHint(fieldName) {
 
 // ---------- Tabs ----------
 function switchTab(tab) {
-  document.getElementById('tabProperties').classList.toggle('hidden', tab !== 'properties');
-  document.getElementById('tabCustomers').classList.toggle('hidden', tab !== 'customers');
-  document.getElementById('tabOwners').classList.toggle('hidden', tab !== 'owners');
-  document.getElementById('tabBtnProperties').classList.toggle('active', tab === 'properties');
-  document.getElementById('tabBtnCustomers').classList.toggle('active', tab === 'customers');
-  document.getElementById('tabBtnOwners').classList.toggle('active', tab === 'owners');
+  ['dashboard','properties','customers','owners','messages'].forEach(t => {
+    const sec = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+    const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (sec) sec.classList.toggle('hidden', t !== tab);
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
+  try { sessionStorage.setItem('admTab', tab); } catch (e) {}
+  window.scrollTo({ top: 0 });
 }
 
 // ---------- Properties ----------
@@ -815,7 +849,7 @@ function renderImagesGrid() {
     <div class="relative group">
       <img src="${url}" class="w-full h-24 object-cover rounded-xl border border-zinc-700">
       <button type="button" onclick="removeImage(${idx})" class="absolute -top-2 -left-2 bg-red-500 hover:bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">
-        <i class="fas fa-xmark"></i>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       ${idx === 0 ? '<span class="absolute bottom-1 right-1 bg-amber-400 text-black text-[10px] font-bold px-2 py-0.5 rounded-lg">اصلی</span>' : ''}
     </div>
@@ -934,7 +968,7 @@ function addExtraFieldRow(label, value) {
     <input type="text" placeholder="نام ویژگی (مثلا: سند)" class="extra-label flex-1 bg-zinc-950 border border-zinc-700 rounded-xl py-3 px-4" value="${label || ''}">
     <input type="text" placeholder="مقدار (مثلا: تک‌برگ)" class="extra-value flex-1 bg-zinc-950 border border-zinc-700 rounded-xl py-3 px-4" value="${value || ''}">
     <button type="button" onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-300 px-3">
-      <i class="fas fa-trash"></i>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
     </button>
   `;
   container.appendChild(row);
@@ -1029,7 +1063,7 @@ function startEdit(id) {
   editingId = id;
   fillForm(p);
   document.getElementById('formTitle').textContent = 'ویرایش ملک';
-  document.getElementById('submitBtn').innerHTML = '<i class="fas fa-check ml-2"></i> ذخیره تغییرات';
+  document.getElementById('submitBtn').innerHTML = '<svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> ذخیره تغییرات';
   document.getElementById('cancelBtn').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1038,7 +1072,7 @@ function cancelEdit() {
   editingId = null;
   clearForm();
   document.getElementById('formTitle').textContent = 'افزودن ملک جدید';
-  document.getElementById('submitBtn').innerHTML = '<i class="fas fa-plus ml-2"></i> افزودن ملک';
+  document.getElementById('submitBtn').innerHTML = '<svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن ملک';
   document.getElementById('cancelBtn').classList.add('hidden');
   document.getElementById('addMessage').innerHTML = '';
 }
@@ -1100,10 +1134,12 @@ async function submitProperty() {
     });
   }
 
+  const editingWasEdit = !!editingId;
   const data = await res.json();
   if (data.success) {
     document.getElementById('addMessage').innerHTML = '<span class="text-green-400">' + (editingId ? 'ملک بروزرسانی شد' : 'ملک با موفقیت اضافه شد') + '</span>';
     cancelEdit();
+    toast(editingWasEdit ? 'ملک بروزرسانی شد' : 'ملک با موفقیت اضافه شد');
     loadProperties();
   } else {
     document.getElementById('addMessage').innerHTML = '<span class="text-red-400">' + (data.error || 'خطا در ثبت') + '</span>';
@@ -1146,62 +1182,92 @@ async function loadProperties() {
   renderPropertiesList();
 }
 
+const SV = {
+  image: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>',
+  pen: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  eye: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeslash: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>',
+  copy: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></svg>',
+  ext: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  idcard: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c0-1.500 1.500-2.500 3-2.500s3 1 3 2.500M15 10h3M15 14h3"/></svg>',
+  usercheck: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-3.500 3-6 7-6s7 2.500 7 6M16 11l2 2 4-4"/></svg>',
+  trash: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+};
+
+function escA(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function propPriceText(p) {
+  return p.type === 'sale'
+    ? (p.price + ' میلیارد تومان')
+    : ('ودیعه ' + formatTomanPhrase(parseToMillion(p.deposit) * 1000000) + ' / اجاره ' + formatTomanPhrase(parseToMillion(p.rentAmount) * 1000000));
+}
+
 function renderPropertiesList() {
-  const query = (document.getElementById('propertySearchInput').value || '').trim().toLowerCase();
+  const val = id => (document.getElementById(id) || {}).value || '';
+  const query = val('propertySearchInput').trim().toLowerCase();
+  const fType = val('pfType'), fCat = val('pfCat'), fStatus = val('pfStatus'), fArea = val('pfArea'), fSort = val('pfSort') || 'new';
   const list = document.getElementById('propertiesList');
 
-  const filtered = allProperties.filter(p => {
+  let filtered = allProperties.filter(p => {
+    if (fType && p.type !== fType) return false;
+    if (fCat && p.category !== fCat) return false;
+    if (fStatus === 'hidden' && !p.hidden) return false;
+    if (fStatus === 'visible' && p.hidden) return false;
+    if (fArea && String(p.location || '').trim() !== fArea) return false;
     if (!query) return true;
     const text = `${p.title || ''} ${p.location || ''} ${p.badge || ''}`.toLowerCase();
     return text.includes(query);
   });
+  filtered = filtered.slice().sort((a, b) => {
+    if (fSort === 'title') return String(a.title || '').localeCompare(String(b.title || ''), 'fa');
+    const d = Number(b.id) - Number(a.id);
+    return fSort === 'old' ? -d : d;
+  });
+
+  const cnt = document.getElementById('pfCount');
+  if (cnt) cnt.textContent = allProperties.length ? ('(' + filtered.length.toLocaleString('fa-IR') + ' از ' + allProperties.length.toLocaleString('fa-IR') + ')') : '';
 
   if (allProperties.length === 0) {
-    list.innerHTML = '<p class="text-zinc-500">هنوز ملکی ثبت نشده</p>';
+    list.innerHTML = '<div class="adm-empty">هنوز ملکی ثبت نشده. با دکمه‌ی «افزودن ملک جدید» اولین ملک را ثبت کنید.</div>';
     return;
   }
   if (filtered.length === 0) {
-    list.innerHTML = '<p class="text-zinc-500">نتیجه‌ای برای این جستجو پیدا نشد</p>';
+    list.innerHTML = '<div class="adm-empty">نتیجه‌ای برای این فیلتر پیدا نشد.</div>';
     return;
   }
 
-  list.innerHTML = filtered.map(p => `
-    <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5">
-      <div class="flex justify-between items-center">
-        <div>
-          <span class="text-xs text-amber-400">${p.type === 'sale' ? 'فروش' : 'اجاره'}</span>
-          <span class="text-xs text-zinc-500 mr-2">${p.category === 'commercial' ? '| اداری' : '| مسکونی'}</span>
-          ${p.hidden ? '<span class="text-xs bg-red-500/20 text-red-300 px-2 py-0.5 rounded-lg mr-1">مخفی از سایت</span>' : ''}
-          ${p.divisible ? '<span class="text-xs bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-lg mr-1">قابل تفکیک</span>' : ''}
-          <h3 class="font-semibold">${p.title}</h3>
-          <p class="text-zinc-500 text-sm">${p.location || ''} — ${p.type === 'sale' ? (p.price + ' میلیارد تومان') : ('ودیعه ' + formatTomanPhrase(parseToMillion(p.deposit) * 1000000) + ' / اجاره ' + formatTomanPhrase(parseToMillion(p.rentAmount) * 1000000))}</p>
-          ${p.divisible && p.totalFloors && p.areaPerFloor ? `<p class="text-blue-300 text-xs mt-1">کلاً ${parseFloat(p.area || 0).toLocaleString('fa-IR')} متر (${p.totalFloors} طبقه × ${parseFloat(p.areaPerFloor).toLocaleString('fa-IR')} متر) — می‌توان ۱ تا ${p.totalFloors} طبقه جداگانه پیشنهاد داد</p>` : ''}
-        </div>
-        <div class="flex gap-4">
-          <button onclick="toggleVisibility('${p.id}')" class="${p.hidden ? 'text-zinc-500 hover:text-zinc-300' : 'text-emerald-400 hover:text-emerald-300'}" title="${p.hidden ? 'نمایش دوباره در سایت' : 'مخفی کردن از سایت'}">
-            <i class="fas ${p.hidden ? 'fa-eye-slash' : 'fa-eye'}"></i>
-          </button>
-          <button onclick="toggleOwnerPanel('${p.id}')" class="text-purple-400 hover:text-purple-300" title="مالک ملک">
-            <i class="fas fa-id-card"></i>
-          </button>
-          <button onclick="togglePropertyMatches('${p.id}')" class="text-green-400 hover:text-green-300" title="مشتریان متناسب">
-            <i class="fas fa-user-check"></i>
-          </button>
-          <a href="${propertyUrl(p.id, p.title)}" target="_blank" class="text-zinc-400 hover:text-white" title="مشاهده صفحه اختصاصی">
-            <i class="fas fa-up-right-from-square"></i>
-          </a>
-          <button onclick="startEdit('${p.id}')" class="text-amber-400 hover:text-amber-300">
-            <i class="fas fa-pen"></i>
-          </button>
-          <button onclick="deleteProperty('${p.id}')" class="text-red-400 hover:text-red-300">
-            <i class="fas fa-trash"></i>
-          </button>
+  list.innerHTML = filtered.map(p => {
+    const img = (p.images && p.images[0]) || p.image || '';
+    const id = escA(p.id);
+    return `
+    <div class="adm-prop ${p.hidden ? 'is-hidden' : ''}">
+      <div class="adm-prop-main">
+        <div class="adm-thumb">${img ? `<img src="${escA(img)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}<span class="adm-thumb-ph">${SV.image}</span></div>
+        <div class="adm-prop-info">
+          <div class="adm-tags">
+            <span class="adm-tag ${p.type === 'sale' ? 'tag-sale' : 'tag-rent'}">${p.type === 'sale' ? 'فروش' : 'اجاره'}</span>
+            <span class="adm-tag">${p.category === 'commercial' ? 'اداری' : 'مسکونی'}</span>
+            ${p.hidden ? '<span class="adm-tag tag-off">مخفی از سایت</span>' : '<span class="adm-tag tag-on">نمایش در سایت</span>'}
+            ${p.divisible ? '<span class="adm-tag tag-info">قابل تفکیک</span>' : ''}
+          </div>
+          <h3>${escA(p.title)}</h3>
+          <p class="adm-sub">${escA(p.location || 'بدون محله')} — ${escA(propPriceText(p))}</p>
+          ${p.divisible && p.totalFloors && p.areaPerFloor ? `<p class="adm-sub">کلاً ${parseFloat(p.area || 0).toLocaleString('fa-IR')} متر (${escA(p.totalFloors)} طبقه × ${parseFloat(p.areaPerFloor).toLocaleString('fa-IR')} متر)</p>` : ''}
         </div>
       </div>
-      <div id="propmatch-${p.id}" class="hidden mt-4 bg-zinc-900 rounded-xl"></div>
-      <div id="owner-${p.id}" class="hidden mt-4 bg-zinc-900 rounded-xl p-4"></div>
-    </div>
-  `).join('');
+      <div class="adm-actions">
+        <button onclick="startEdit('${id}')" class="adm-ic adm-ic-gold" title="ویرایش">${SV.pen}</button>
+        <button onclick="toggleVisibility('${id}')" class="adm-ic" title="${p.hidden ? 'نمایش دوباره در سایت' : 'مخفی کردن از سایت'}">${p.hidden ? SV.eyeslash : SV.eye}</button>
+        <button onclick="duplicateProperty('${id}')" class="adm-ic" title="کپی ملک">${SV.copy}</button>
+        <a href="/${propertyUrl(p.id, p.title)}" target="_blank" class="adm-ic" title="مشاهده در سایت">${SV.ext}</a>
+        <button onclick="toggleOwnerPanel('${id}')" class="adm-ic" title="مالک ملک">${SV.idcard}</button>
+        <button onclick="togglePropertyMatches('${id}')" class="adm-ic" title="مشتریان متناسب">${SV.usercheck}</button>
+        <button onclick="deleteProperty('${id}')" class="adm-ic adm-ic-red" title="حذف">${SV.trash}</button>
+      </div>
+      <div id="propmatch-${id}" class="hidden adm-panel"></div>
+      <div id="owner-${id}" class="hidden adm-panel"></div>
+    </div>`;
+  }).join('');
 }
 
 // ---------- Customers ----------
@@ -1222,7 +1288,7 @@ function renderLocationChips() {
   box.innerHTML = currentCustomerLocations.map((loc, idx) => `
     <span class="bg-zinc-800 border border-zinc-700 rounded-full px-4 py-1.5 text-sm flex items-center gap-2">
       ${loc}
-      <button type="button" onclick="removeCustomerLocation(${idx})" class="text-red-400 hover:text-red-300"><i class="fas fa-xmark"></i></button>
+      <button type="button" onclick="removeCustomerLocation(${idx})" class="text-red-400 hover:text-red-300"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </span>
   `).join('');
 }
@@ -1300,6 +1366,7 @@ async function submitCustomer() {
   if (data.success) {
     msg.innerHTML = '<span class="text-green-400">' + (editingCustomerId ? 'مشتری بروزرسانی شد' : 'مشتری اضافه شد') + '</span>';
     cancelCustomerEdit();
+    toast('مشتری ذخیره شد');
     loadCustomers();
   } else {
     msg.innerHTML = '<span class="text-red-400">' + (data.error || 'خطا در ثبت') + '</span>';
@@ -1336,7 +1403,7 @@ function startEditCustomer(id) {
   updateCustomerMoneyHint('rentMin');
   updateCustomerMoneyHint('rentMax');
   document.getElementById('customerFormTitle').textContent = 'ویرایش مشتری';
-  document.getElementById('customerSubmitBtn').innerHTML = '<i class="fas fa-check ml-2"></i> ذخیره تغییرات';
+  document.getElementById('customerSubmitBtn').innerHTML = '<svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> ذخیره تغییرات';
   document.getElementById('customerCancelBtn').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1345,7 +1412,7 @@ function cancelCustomerEdit() {
   editingCustomerId = null;
   clearCustomerForm();
   document.getElementById('customerFormTitle').textContent = 'افزودن مشتری جدید';
-  document.getElementById('customerSubmitBtn').innerHTML = '<i class="fas fa-plus ml-2"></i> افزودن مشتری';
+  document.getElementById('customerSubmitBtn').innerHTML = '<svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن مشتری';
   document.getElementById('customerCancelBtn').classList.add('hidden');
   document.getElementById('customerMessage').innerHTML = '';
 }
@@ -1485,7 +1552,7 @@ function toggleSuggestions(customerId) {
           <span class="font-semibold text-amber-400">${p.title}</span>
           — ${p.location || '—'}،
           ${p.type === 'sale' ? (p.price + ' میلیارد تومان') : ('ودیعه ' + formatTomanPhrase(parseToMillion(p.deposit) * 1000000) + ' / اجاره ' + formatTomanPhrase(parseToMillion(p.rentAmount) * 1000000))}
-          <i class="fas fa-arrow-up-left-from-square mr-1"></i>
+          <svg class="ic mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
           ${note ? `<div class="text-blue-300 text-xs mt-1">${note}</div>` : ''}
         </a>
       `).join('');
@@ -1563,13 +1630,13 @@ function renderCustomersList() {
         </div>
         <div class="flex gap-4">
           <button onclick="toggleSuggestions('${c.id}')" class="text-green-400 hover:text-green-300" title="پیشنهاد ملک">
-            <i class="fas fa-house-circle-check"></i>
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM9 14l2 2 4-4"/></svg>
           </button>
           <button onclick="startEditCustomer('${c.id}')" class="text-amber-400 hover:text-amber-300">
-            <i class="fas fa-pen"></i>
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>
           </button>
           <button onclick="deleteCustomer('${c.id}')" class="text-red-400 hover:text-red-300">
-            <i class="fas fa-trash"></i>
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
           </button>
         </div>
       </div>
@@ -1621,6 +1688,7 @@ async function submitOwner() {
   if (data.success) {
     msg.innerHTML = '<span class="text-green-400">' + (editingOwnerId ? 'مالک بروزرسانی شد' : 'مالک اضافه شد') + '</span>';
     cancelOwnerEdit();
+    toast('مالک ذخیره شد');
     await loadOwners();
     renderPropertiesList();
   } else {
@@ -1636,7 +1704,7 @@ function startEditOwner(id) {
   document.getElementById('o_phone').value = o.phone || '';
   document.getElementById('o_description').value = o.description || '';
   document.getElementById('ownerFormTitle').textContent = 'ویرایش مالک';
-  document.getElementById('ownerSubmitBtn').innerHTML = '<i class="fas fa-check ml-2"></i> ذخیره تغییرات';
+  document.getElementById('ownerSubmitBtn').innerHTML = '<svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg> ذخیره تغییرات';
   document.getElementById('ownerCancelBtn').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1645,7 +1713,7 @@ function cancelOwnerEdit() {
   editingOwnerId = null;
   clearOwnerForm();
   document.getElementById('ownerFormTitle').textContent = 'افزودن مالک جدید';
-  document.getElementById('ownerSubmitBtn').innerHTML = '<i class="fas fa-plus ml-2"></i> افزودن مالک';
+  document.getElementById('ownerSubmitBtn').innerHTML = '<svg class="ic ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن مالک';
   document.getElementById('ownerCancelBtn').classList.add('hidden');
   document.getElementById('ownerMessage').innerHTML = '';
 }
@@ -1694,13 +1762,13 @@ function renderOwnersList() {
         </div>
         <div class="flex gap-4">
           <button onclick="toggleOwnerLinkPanel('${o.id}')" class="text-purple-400 hover:text-purple-300" title="لینک به ملک">
-            <i class="fas fa-link"></i>
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3a4 4 0 0 0 5.500 5.500l1-1"/></svg>
           </button>
           <button onclick="startEditOwner('${o.id}')" class="text-amber-400 hover:text-amber-300">
-            <i class="fas fa-pen"></i>
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>
           </button>
           <button onclick="deleteOwner('${o.id}')" class="text-red-400 hover:text-red-300">
-            <i class="fas fa-trash"></i>
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
           </button>
         </div>
       </div>
@@ -1923,5 +1991,91 @@ async function logout() {
 checkAuth();
 </script>
 
+
+<script>
+// ===== ابزارهای رابط جدید =====
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'adm-toast show ' + (type || 'ok');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => { t.className = 'adm-toast'; }, 3200);
+}
+
+const FORM_IDS = { prop: 'propFormCard', customer: 'custFormCard', owner: 'ownFormCard' };
+function openForm(k) {
+  const el = document.getElementById(FORM_IDS[k]);
+  if (!el) return;
+  el.classList.remove('hidden');
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeForm(k) {
+  const el = document.getElementById(FORM_IDS[k]);
+  if (el) el.classList.add('hidden');
+}
+function newProperty() {
+  switchTab('properties');
+  cancelEdit();
+  openForm('prop');
+}
+function duplicateProperty(id) {
+  const p = allProperties.find(x => x.id === id);
+  if (!p) return;
+  const copy = JSON.parse(JSON.stringify(p));
+  copy.title = (copy.title || '') + ' (کپی)';
+  cancelEdit();
+  fillForm(copy);
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'ملک جدید (کپی از ملک قبلی)';
+  openForm('prop');
+  toast('کپی ملک آماده است؛ تغییرات را بدهید و ذخیره کنید');
+}
+
+// فرم‌ها بعد از ویرایش باز و بعد از لغو/ذخیره بسته می‌شن
+(function () {
+  const openers = { startEdit: 'prop', startEditCustomer: 'customer', startEditOwner: 'owner' };
+  const closers = { cancelEdit: 'prop', cancelCustomerEdit: 'customer', cancelOwnerEdit: 'owner' };
+  Object.keys(openers).forEach(n => { const o = window[n]; window[n] = function () { const r = o.apply(this, arguments); openForm(openers[n]); return r; }; });
+  Object.keys(closers).forEach(n => { const o = window[n]; window[n] = function () { const r = o.apply(this, arguments); closeForm(closers[n]); return r; }; });
+})();
+
+// شمارنده‌های داشبورد و لیست محله‌ها
+function updateDash() {
+  const props = (typeof allProperties !== 'undefined' ? allProperties : []);
+  const leads = window.__leads || [];
+  const unread = leads.filter(l => !l.read).length;
+  const vis = props.filter(p => !p.hidden);
+  const items = [
+    ['ملک فعال در سایت', vis.length, 'gold'],
+    ['فروش', vis.filter(p => p.type === 'sale').length, ''],
+    ['اجاره', vis.filter(p => p.type === 'rent').length, ''],
+    ['مخفی', props.length - vis.length, ''],
+    ['مشتری', (typeof allCustomers !== 'undefined' ? allCustomers.length : 0), ''],
+    ['مالک', (typeof allOwners !== 'undefined' ? allOwners.length : 0), ''],
+    ['پیام خوانده‌نشده', unread, unread ? 'red' : '']
+  ];
+  const box = document.getElementById('dashCounters');
+  if (box) box.innerHTML = items.map(i => `<div class="adm-counter ${i[2]}"><b>${Number(i[1]).toLocaleString('fa-IR')}</b><span>${i[0]}</span></div>`).join('');
+  const badge = document.getElementById('msgBadge');
+  if (badge) { badge.textContent = unread.toLocaleString('fa-IR'); badge.classList.toggle('hidden', !unread); }
+  // محله‌ها (برای فیلتر و پیشنهاد هنگام تایپ)
+  const areas = [...new Set(props.map(p => String(p.location || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fa'));
+  const sel = document.getElementById('pfArea');
+  if (sel) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">همه محله‌ها</option>' + areas.map(a => `<option value="${escA(a)}">${escA(a)}</option>`).join('');
+    sel.value = areas.includes(cur) ? cur : '';
+  }
+  let dl = document.getElementById('areaList');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'areaList'; document.body.appendChild(dl); const loc = document.getElementById('p_location'); if (loc) loc.setAttribute('list', 'areaList'); }
+  dl.innerHTML = areas.map(a => `<option value="${escA(a)}"></option>`).join('');
+}
+['loadProperties', 'loadCustomers', 'loadOwners'].forEach(n => {
+  const o = window[n];
+  window[n] = async function () { const r = await o.apply(this, arguments); updateDash(); return r; };
+});
+try { const t = sessionStorage.getItem('admTab'); if (t && document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1))) switchTab(t); } catch (e) {}
+</script>
 </body>
 </html>
