@@ -1,0 +1,84 @@
+/* تم روشن املاک راد — روی صفحات داخلی بعد از tailwind.css بارگذاری می‌شود */
+:root{--ink:#17202E;--cream:#F6F3EC;--line:#E3DCCB;--gold:#D49A30;--gold-d:#8A5E10;--navy:#0F1A2B}
+html{scroll-behavior:smooth}
+body{background:var(--cream)!important;color:var(--ink)!important;font-family:'Vazirmatn',Tahoma,system-ui,sans-serif}
+/* پس‌زمینه‌ها */
+.bg-zinc-950{background-color:var(--cream)!important}
+.bg-zinc-900,.bg-zinc-900\/95{background-color:#fff!important}
+.bg-zinc-800{background-color:#F1ECDF!important}
+.bg-zinc-700{background-color:#E3DCCB!important}
+.bg-black{background-color:#fff!important}
+.bg-black\/90{background-color:rgba(255,255,255,.94)!important}
+.bg-black\/70{background-color:rgba(15,26,43,.82)!important}
+.hover\:bg-zinc-900:hover{background-color:#F1ECDF!important}
+.hover\:bg-zinc-800:hover{background-color:#F1ECDF!important}
+.hover\:bg-zinc-700:hover{background-color:#E3DCCB!important}
+/* متن‌ها */
+.text-white{color:var(--ink)!important}
+.text-zinc-200{color:var(--ink)!important}
+.text-zinc-300{color:#2E3A4D!important}
+.text-zinc-400{color:#4A5363!important}
+.text-zinc-500,.text-zinc-600{color:#5A6373!important}
+.text-zinc-700,.text-zinc-800{color:#8A93A3!important}
+.text-black{color:#1A1405!important}
+.text-amber-400,.hover\:text-amber-400:hover,.text-amber-300,.hover\:text-amber-300:hover{color:var(--gold-d)!important}
+.text-green-400{color:#1F7A45!important}
+.text-red-400,.hover\:text-red-300:hover,.text-red-300{color:#B42318!important}
+.hover\:text-white:hover{color:var(--gold-d)!important}
+/* حفظ رنگ روشن روی زمینه‌های تیره/رنگی */
+.bg-green-600.text-white,.bg-red-500.text-white,.bg-amber-400 .text-white,.bg-green-600 .text-white{color:#fff!important}
+.bg-amber-400,.bg-amber-400 *{color:#1A1405}
+.bg-black\/70,.bg-black\/70 *{color:#F0C770!important}
+.bg-black\/70 .text-white{color:#fff!important}
+/* خط‌ها */
+.border-zinc-800{border-color:var(--line)!important}
+.border-zinc-700{border-color:#D9D0BC!important}
+.border-zinc-900{border-color:#EDE6D4!important}
+.bg-amber-400{background:linear-gradient(135deg,#F0C770,#D49A30)!important}
+.hover\:bg-amber-300:hover{background:#F0C770!important}
+.border-amber-400\/20,.border-amber-400\/30,.border-amber-400\/50{border-color:rgba(212,154,48,.45)!important}
+.bg-amber-400\/10{background-color:rgba(212,154,48,.12)!important}
+/* سایه کارت‌ها */
+.bg-zinc-900.rounded-3xl,.bg-zinc-900.rounded-2xl,.bg-zinc-900.rounded-xl{box-shadow:0 6px 28px rgba(15,26,43,.07)}
+nav.fixed{box-shadow:0 2px 20px rgba(15,26,43,.07)}
+.shadow-xl,.shadow-2xl{--tw-shadow-color:rgba(15,26,43,.15)}
+/* گرادیان‌های تیرهٔ هیرو */
+.from-zinc-900{--tw-gradient-from:#EFE9DC!important;--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to,rgba(239,233,220,0))!important}
+.to-black,.to-zinc-950{--tw-gradient-to:#F6F3EC!important}
+/* فرم‌ها */
+input,textarea,select{color:var(--ink)!important;background-color:#FBF9F3!important}
+input::placeholder,textarea::placeholder{color:#8A93A3}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+/* دکمهٔ luxury */
+.luxury-btn:hover{background:var(--gold)!important;color:#1A1405!important}
+/* ماشین‌حساب و کمیسیون */
+.calc-card{background:#fff!important;border-color:var(--line)!important;box-shadow:0 6px 28px rgba(15,26,43,.07)}
+.calc-card-title{color:var(--gold-d)!important;border-right-color:var(--gold)!important}
+.calc-input-group label{color:var(--ink)!important}
+.calc-input-group input{background:#FBF9F3!important;color:var(--ink)!important;border-color:#D9D0BC!important}
+.calc-input-group input:focus{border-color:var(--gold)!important}
+.calc-btn{background:linear-gradient(135deg,#F0C770,#D49A30)!important;color:#1A1405!important}
+.calc-btn:hover{background:#F0C770!important}
+.calc-result{background:#F6EBCB!important}
+.calc-result .number{color:var(--gold-d)!important}
+.calc-result .persian-text{background:#fff!important;color:var(--ink)!important}
+.calc-info{background:#F6EBCB!important;color:var(--gold-d)!important}
+.calc-footer-note{color:#5A6373!important}
+/* مقایسهٔ علاقه‌مندی‌ها */
+.compare-table th,.compare-table td{border-bottom-color:var(--line)!important}
+.compare-table th.row-label{background:#fff!important;color:var(--gold-d)!important;border-left-color:var(--line)!important}
+.compare-table td.best{color:#1F7A45!important}
+/* صفحهٔ ملک */
+.skel{background:#EDE7D8!important}
+.conv-slider{background:linear-gradient(to right,#D49A30,#E3DCCB,#D49A30)!important}
+.conv-slider::-webkit-slider-thumb{border-color:#fff!important;box-shadow:0 2px 10px rgba(15,26,43,.3)!important}
+.conv-slider::-moz-range-thumb{border-color:#fff!important}
+/* منوی کشویی */
+footer,footer.bg-black,footer[class*="bg-"]{background:#0B1424!important}
+footer,footer *{color:#C9D2E0!important}
+footer a:hover{color:#F0C770!important}
+footer .text-amber-400,footer .text-amber-300{color:#F0C770!important}
+/* پنجرهٔ مودال عکس تیره می‌ماند */
+.modal-overlay,.modal-overlay *{color:#fff}
+/* عنوان‌های طلایی روی زمینهٔ روشن */
+.gold-gradient,.gold-text,.shine-text{background:linear-gradient(135deg,#8A5E10,#C98A1E,#8A5E10)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
