@@ -82,3 +82,21 @@ footer .text-amber-400,footer .text-amber-300{color:#F0C770!important}
 .modal-overlay,.modal-overlay *{color:#fff}
 /* عنوان‌های طلایی روی زمینهٔ روشن */
 .gold-gradient,.gold-text,.shine-text{background:linear-gradient(135deg,#8A5E10,#C98A1E,#8A5E10)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+
+/* فوتر کامل */
+footer.rfoot{background:#0B1424!important;padding:56px 0 24px;margin-top:40px}
+.rfoot,.rfoot *{color:#C9D2E0!important}
+.rf-wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.rf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:36px}
+.rf-logo{font-size:26px;font-weight:900;color:#fff!important;margin-bottom:10px}
+.rfoot h4{margin:0 0 14px;font-size:15px;font-weight:700;color:#F0C770!important}
+.rfoot p{margin:0 0 8px;font-size:14px;line-height:1.9}
+.rfoot a{display:block;font-size:14px;padding:4px 0;transition:color .15s}
+.rfoot p a{display:inline;padding:0}
+.rfoot a:hover{color:#F0C770!important}
+.rf-bottom{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px}
+.rf-bottom a{display:inline-block}
+/* لینک‌های داخل متن روشن */
+.calc-info a,.calc-footer-note a,main a.underline,a.underline{color:var(--gold-d)!important;font-weight:700}
+/* کارت تصویری صفحهٔ درباره‌ی ما با رنگ سرمه‌ای برند */
+.bg-gradient-to-br.from-zinc-900.to-black{background:linear-gradient(135deg,#1B2B47,#0F1A2B)!important}
