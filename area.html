@@ -15,8 +15,9 @@
 <meta name="twitter:title" content="رضایی | املاک راد - مشاور مستغلات جردن، میرداماد، ونک">
 <meta name="twitter:description" content="خرید، فروش و اجارهٔ مستغلات اداری و مسکونی در جردن، میرداماد و ونک با بیش از ۱۵ سال تجربه.">
 <title>املاک هر محله | املاک راد</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" href="/assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:'Vazirmatn';src:url('/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:#F6F3EC;font-family:'Vazirmatn',Tahoma,system-ui,sans-serif;color:#17202E;line-height:1.7}
@@ -197,7 +198,7 @@ img{max-width:100%}
 <section class="ahead"><div class="wrap">
 <h1>املاک <em id="aname">منطقه</em></h1>
 <p id="acount">در حال بارگذاری…</p>
-<div class="anames"><a href="area.html?name=جردن" data-n="جردن">جردن</a><a href="area.html?name=ونک" data-n="ونک">ونک</a><a href="area.html?name=میرداماد" data-n="میرداماد">میرداماد</a><a href="area.html?name=الهیه" data-n="الهیه">الهیه</a><a href="area.html?name=زعفرانیه" data-n="زعفرانیه">زعفرانیه</a><a href="area.html?name=گاندی" data-n="گاندی">گاندی</a><a href="area.html?name=آرژانتین" data-n="آرژانتین">آرژانتین</a><a href="area.html?name=قیطریه" data-n="قیطریه">قیطریه</a><a href="area.html?name=تجریش" data-n="تجریش">تجریش</a><a href="area.html?name=اوین" data-n="اوین">اوین</a><a href="area.html?name=ولیعصر" data-n="ولیعصر">ولیعصر</a><a href="area.html?name=فرشته" data-n="فرشته">فرشته</a></div>
+<div class="anames"><!--AN--><a href="area.html?name=جردن" data-n="جردن">جردن</a><a href="area.html?name=ونک" data-n="ونک">ونک</a><a href="area.html?name=میرداماد" data-n="میرداماد">میرداماد</a><a href="area.html?name=الهیه" data-n="الهیه">الهیه</a><a href="area.html?name=زعفرانیه" data-n="زعفرانیه">زعفرانیه</a><a href="area.html?name=گاندی" data-n="گاندی">گاندی</a><a href="area.html?name=آرژانتین" data-n="آرژانتین">آرژانتین</a><a href="area.html?name=قیطریه" data-n="قیطریه">قیطریه</a><a href="area.html?name=تجریش" data-n="تجریش">تجریش</a><a href="area.html?name=اوین" data-n="اوین">اوین</a><a href="area.html?name=ولیعصر" data-n="ولیعصر">ولیعصر</a><a href="area.html?name=فرشته" data-n="فرشته">فرشته</a><!--/AN--></div>
 </div></section>
 <div class="wrap">
 <div class="atabs" role="tablist"><button type="button" class="on" data-f="all">همه</button><button type="button" data-f="sale">فروش</button><button type="button" data-f="rent">اجاره</button></div>
@@ -253,7 +254,7 @@ var md=document.querySelector('meta[name=description]');if(md&&NAME&&md.content.
 document.querySelectorAll('.anames a').forEach(function(a){if(a.dataset.n===NAME)a.classList.add('on');});
 function render(){
   var grid=document.getElementById('randomPropertiesGrid');
-  var KEYS=({"آرژانتین": ["آرژانتین", "وزرا"], "قیطریه": ["قیطریه", "اندرزگو"], "ولیعصر": ["ولیعصر", "توانیر"]})[NAME]||[NAME];
+  var KEYS=((window.__AK||{})[NAME])||({"آرژانتین":["آرژانتین","وزرا"],"قیطریه":["قیطریه","اندرزگو"],"ولیعصر":["ولیعصر","توانیر"]})[NAME]||[NAME];
   var list=ALL.filter(function(p){var t=(p.location||'')+' '+(p.title||'');return !NAME||KEYS.some(function(k){return t.indexOf(k)!==-1;});});
   document.getElementById('acount').textContent=list.length?(list.length.toLocaleString('fa-IR')+' ملک فعال'):'';
   if(FILTER!=='all')list=list.filter(function(p){return p.type===FILTER;});
